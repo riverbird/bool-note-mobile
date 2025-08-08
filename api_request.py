@@ -1,6 +1,10 @@
 import requests
 import json
 
+import ujson
+
+SHIQU_SERVICE_AUTH_TYPE = 'Bearer'
+SHIQU_SERVICE_BASE_URL = 'https://restapi.10qu.com.cn'
 
 class APIRequest(object):
 
@@ -51,6 +55,19 @@ class APIRequest(object):
         req = requests.get(url='https://restapi.10qu.com.cn/user_info/',
                            headers=headers)
         json_req = json.loads(req.text)
+        dct_ret = json_req.get('results')
+        return dct_ret
+
+    @staticmethod
+    def query_notes(token, user_id):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        req = requests.get(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note/?user={user_id}&delete_flag=false&ordering=-update_time',
+            headers=headers)
+        # req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/user_notes/',
+        #                    headers=headers)
+        # json_req = json.loads(req.text)
+        json_req = ujson.loads(req.text)
         dct_ret = json_req.get('results')
         return dct_ret
 

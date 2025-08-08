@@ -1,4 +1,5 @@
 # coding:utf-8
+from urllib.parse import urlparse, parse_qs
 
 import flet
 from flet import Page, Theme
@@ -11,6 +12,8 @@ from flet.core.view import View
 from api_request import APIRequest
 from login import LoginControl
 from main_view import MainView
+from note_detail import NoteDetailView
+from notebook_view import NotebookView
 
 
 def login_interface(page: Page):
@@ -20,6 +23,16 @@ def login_interface(page: Page):
 
 def main_view_interface(page: Page):
     return SafeArea(MainView(page),
+                    maintain_bottom_view_padding=True,
+                    expand=True)
+
+def notebook_view_interface(page: Page):
+    return SafeArea(NotebookView(page),
+                    maintain_bottom_view_padding=True,
+                    expand=True)
+
+def note_detail_view_interface(page: Page, note_id):
+    return SafeArea(NoteDetailView(page, note_id),
                     maintain_bottom_view_padding=True,
                     expand=True)
 #
@@ -69,6 +82,19 @@ def main(page: Page):
             case '/main_view':
                 page.views.append(View('/main_view',
                                        [main_view_interface(page)]))
+            case '/notebook_view':
+                page.views.append(View('/notebook_view',
+                                       [notebook_view_interface(page)]))
+
+        if e.route.startswith('/tasklist'):
+            parsed_url = urlparse(e.route)
+            query_params = parse_qs(parsed_url.query)
+            note_id = query_params.get('id', [None])[0]
+            if note_id not in ['today', 'all', 'future', 'expired']:
+                list_id = int(note_id)
+            page.views.append(View(e.route,
+                                   [note_detail_view_interface(page, note_id)],
+                                   adaptive=True))
         page.update()
 
     page.on_route_change = route_change
@@ -79,7 +105,7 @@ def main(page: Page):
         token = token.strip('"')
         dct_ret = APIRequest.query_user_info(token)
         if dct_ret is not None:
-            page.go('/dashboard')
+            page.go('/main_view')
         else:
             page.go('/login')
     else:

@@ -171,6 +171,7 @@ class LoginControl(Column):
 
         dct_ret = json_req.get('result')
         self.page.client_storage.set('username', dct_ret.get('username'))
+        self.page.client_storage.set('user_id', dct_ret.get('user_id'))
         self.page.client_storage.set('nickname', dct_ret.get('nickname'))
         self.page.client_storage.set('avatar', dct_ret.get('avatar'))
         self.page.client_storage.set('token', dct_ret.get('token'))
@@ -214,6 +215,7 @@ class LoginControl(Column):
 
         dct_ret = json_req.get('result')
         self.page.client_storage.set('username', dct_ret.get('username'))
+        self.page.client_storage.set('user_id', dct_ret.get('user_id'))
         self.page.client_storage.set('nickname', dct_ret.get('nickname'))
         self.page.client_storage.set('avatar', dct_ret.get('avatar'))
         self.page.client_storage.set('token', dct_ret.get('token'))

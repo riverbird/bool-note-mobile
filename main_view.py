@@ -1,9 +1,13 @@
-from datetime import date
+from datetime import date, datetime
 
 from flet import Column, Icon, Row, \
     Icons, Colors, padding, Card
+from flet.core import margin, border
+from flet.core.border import Border, BorderSide, BorderSideStrokeAlign
+from flet.core.box import BoxShadow
 from flet.core.container import Container
 from flet.core.icon_button import IconButton
+from flet.core.list_view import ListView
 from flet.core.navigation_bar import NavigationBar, NavigationBarDestination
 from flet.core.pagelet import Pagelet
 from flet.core.progress_ring import ProgressRing
@@ -17,11 +21,6 @@ class MainView(Column):
         super().__init__()
         self.page = page
 
-        # self.padding = 0
-        # self.margin = 0
-        self.adaptive = True
-        self.alignment = MainAxisAlignment.START
-
         # self.drawer = NavigationDrawer(
         #     position=NavigationDrawerPosition.START,
         #     controls=[Container(
@@ -32,18 +31,24 @@ class MainView(Column):
         #         )]
         # )
 
+        content = self.build_interface()
         pagelet = Pagelet(
             navigation_bar=NavigationBar(
                 destinations=[
                     NavigationBarDestination(icon=Icons.TIMELINE_OUTLINED,
                                              selected_icon=Icons.TIMELINE,
-                                             label="近期笔记"),
+                                             label="近期笔记",
+                                             adaptive=True),
                     NavigationBarDestination(icon=Icons.CATEGORY_OUTLINED,
                                              selected_icon=Icons.CATEGORY,
-                                             label="笔记本"),
+                                             label="笔记本",
+                                             adaptive=True),
                 ],
+                height=60,
+                selected_index=0,
+                on_change=self.on_navigation_bar_change
             ),
-            content=Container(),
+            content=content,
             # drawer=self.drawer,
             width=self.page.width,
             height=self.page.height,
@@ -51,6 +56,43 @@ class MainView(Column):
             adaptive=True,
         )
         self.controls = [pagelet]
+        self.query_note_list()
+
+    def on_navigation_bar_change(self, event):
+        match event.control.selected_index:
+            case 0:
+                self.page.go('/main_view')
+            case 1:
+                self.page.go('/notebook_view')
+
+    def query_note_list(self):
+        self.note_list.controls.clear()
+        token = self.page.client_storage.get('token')
+        user_id = self.page.client_storage.get('user_id')
+        notes = APIRequest.query_notes(token, user_id)
+        if not notes:
+            return
+        for note in notes:
+            dt_time = datetime.strptime(note.get('update_time'), '%Y-%m-%dT%H:%M:%S.%f')
+            str_update_time = dt_time.strftime("%Y-%m-%d %H:%M:%S")
+            note_item = Container(
+                content=Column(
+                    controls=[
+                        Text(value=note.get('title', '--'),
+                             size=15,
+                             color=Colors.BLACK),
+                        Text(value=str_update_time,
+                             size=9,
+                             color=Colors.BLUE_600),
+                    ],
+                ),
+                data = note,
+                adaptive=True,
+                border_radius=2,
+                border=border.only(None, None, None,
+                                   BorderSide(1, Colors.GREY_200,BorderSideStrokeAlign.INSIDE))
+            )
+            self.note_list.controls.append(note_item)
 
     def query_summary_info(self):
         dct_info = {}
@@ -116,18 +158,6 @@ class MainView(Column):
         self.page.go(f'/tasklist?id={list_name}')
         progress_ring.visible = False
 
-    def on_today_click(self, e):
-        self.nav_to_list('today', e)
-
-    def on_all_click(self, e):
-        self.nav_to_list('all', e)
-
-    def on_future_click(self, e):
-        self.nav_to_list('future', e)
-
-    def on_expired_click(self, e):
-        self.nav_to_list('expired', e)
-
     def on_menu_click(self, e):
         self.drawer.open = True
         e.control.page.update()
@@ -154,105 +184,36 @@ class MainView(Column):
     #     self.page.drawer = self.drawer
 
     def build_interface(self):
-        dct_info = self.query_summary_info()
+        # 标题栏
+        title_bar = Container(
+            content=Row(
+                controls=[
+                    IconButton(icon=Icons.MENU,icon_color=Colors.WHITE),
+                    Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE),
+                    Container(),
+                    IconButton(icon=Icons.REFRESH, icon_color=Colors.WHITE),
+                    IconButton(icon=Icons.SEARCH, icon_color=Colors.WHITE),
+                ]
+            ),
+            height=45,
+            bgcolor=Colors.BLUE_600,
+            padding=padding.all(0),
+        )
 
-        card_all = Card(content=Container(
-            content=Column([Text('全部待办',
-                                 weight=FontWeight.BOLD,
-                                 size=16,
-                                 color=Colors.WHITE54),
-                            Row([Text(f'{dct_info.get("num_all")}',
-                                      color=Colors.WHITE,
-                                      size=24),
-                                 Icon(Icons.ALL_INBOX, color='white')],
-                                alignment=MainAxisAlignment.SPACE_BETWEEN)
-                            ]),
-            bgcolor=Colors.BLUE_400,
-            padding=padding.all(10),
-            border_radius=5,
-            expand=True,
-            on_click=self.on_all_click,
-        ),
-            # width=200,
-            height=120,
-            expand=True,
-            elevation=2,
-        )
-        card_today = Card(content=Container(
-            content=Column([Text('今天', weight=FontWeight.BOLD, size=16, color=Colors.WHITE54),
-                            Row([Text(f'{dct_info.get("num_today")}', color=Colors.WHITE, size=24),
-                                 Icon(Icons.TODAY, color='white')], alignment=MainAxisAlignment.SPACE_BETWEEN)
-                            ]),
-            bgcolor=Colors.ORANGE_400,
-            padding=padding.all(10),
-            border_radius=5,
-            expand=True,
-            on_click=self.on_today_click,
-        ),
-            # width=200,
-            height=120,
-            expand=True,
-            elevation=2,
-        )
-        card_future = Card(content=Container(
-            content=Column([Text('未来七天', weight=FontWeight.BOLD, size=16, color=Colors.WHITE54),
-                            Row([Text(f'{dct_info.get("num_7days")}', color=Colors.WHITE, size=24),
-                                 Icon(Icons.WEEKEND_ROUNDED, color='white')], alignment=MainAxisAlignment.SPACE_BETWEEN)
-                            ]),
-            bgcolor=Colors.RED_400,
-            padding=padding.all(10),
-            border_radius=5,
-            expand=True,
-            on_click=self.on_future_click,
-        ),
-            # width=200,
-            height=120,
-            expand=True,
-            elevation=2,
-        )
-        card_expired = Card(content=Container(
-            content=Column([Text('已过期', weight=FontWeight.BOLD, size=16, color=Colors.WHITE54),
-                            Row([Text(f'{dct_info.get("num_expired")}', color=Colors.WHITE, size=24),
-                                 Icon(Icons.ACCOUNT_BOX, color='white')], alignment=MainAxisAlignment.SPACE_BETWEEN)
-                            ]),
-            bgcolor=Colors.GREEN_400,
-            padding=padding.all(10),
-            border_radius=5,
-            expand=True,
-            on_click=self.on_expired_click,
-        ),
-            # width=200,
-            height=120,
-            expand=True,
-            elevation=2,
-        )
-        row_stat_1 = Row([card_all, card_today],
-                       # expand=True,
-                       alignment=MainAxisAlignment.START)
-        row_stat_2 = Row([card_future, card_expired],
-                       # expand=True,
-                       alignment=MainAxisAlignment.START)
+        # 笔记列表
+        self.note_list = ListView(spacing=10,
+                                  padding=20,
+                                  # auto_scroll=True,
+                                  height=self.page.height - 110)
 
-        today = date.today()
-        str_today = f'{today.year}年{today.month}月{today.day}日,{['星期一','星期二','星期三','星期四','星期五','星期六','星期日'][today.weekday()]}'
-        col_dash = Column(
+        col_notes = Column(
             controls = [
-                IconButton(Icons.MENU, on_click=self.on_menu_click),
-                Text(f'欢迎您，{dct_info.get("nickname")}',
-                                    weight=FontWeight.BOLD, size=20, ),
-                Text(str_today, size=16),
-                Text('以下是当前任务统计数据',
-                                    weight=FontWeight.BOLD,
-                                    size=16,
-                                    color=Colors.BLACK38),
-                               # Container(content=row_info, expand=True)]
-                row_stat_1,
-                row_stat_2
-        ],
+                title_bar,
+                self.note_list,
+            ],
             alignment=MainAxisAlignment.START,
             horizontal_alignment=CrossAxisAlignment.START,
             adaptive=True,
             width=self.page.width,
-            # spacing=1,
         )
-        return col_dash
+        return col_notes
