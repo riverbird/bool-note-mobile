@@ -3,6 +3,8 @@ import json
 
 import ujson
 
+from note_type import NoteType
+
 SHIQU_SERVICE_AUTH_TYPE = 'Bearer'
 SHIQU_SERVICE_BASE_URL = 'https://restapi.10qu.com.cn'
 
@@ -29,7 +31,7 @@ class APIRequest(object):
                       'sms_code': sms_code}
         req = requests.post(url='https://restapi.10qu.com.cn/mobile_login/',
                             data=user_input)
-        json_req = json.loads(req.text)
+        json_req = ujson.loads(req.text)
         return json_req
 
     @staticmethod
@@ -37,7 +39,7 @@ class APIRequest(object):
         headers = {'Authorization': f'Bearer {token}'}
         req = requests.get(url=f'https://restapi.10qu.com.cn/logout/',
                            headers=headers)
-        json_req = json.loads(req.text)
+        json_req = ujson.loads(req.text)
         return json_req.get('code') == '0'
 
     @staticmethod
@@ -46,7 +48,7 @@ class APIRequest(object):
                       'password': password}
         req = requests.post(url='https://restapi.10qu.com.cn/username_register/',
                             data=user_input)
-        json_req = json.loads(req.text)
+        json_req = ujson.loads(req.text)
         return json_req
 
     @staticmethod
@@ -54,7 +56,7 @@ class APIRequest(object):
         headers = {'Authorization': f'Bearer {token}'}
         req = requests.get(url='https://restapi.10qu.com.cn/user_info/',
                            headers=headers)
-        json_req = json.loads(req.text)
+        json_req = ujson.loads(req.text)
         dct_ret = json_req.get('results')
         return dct_ret
 
@@ -64,12 +66,43 @@ class APIRequest(object):
         req = requests.get(
             url=f'{SHIQU_SERVICE_BASE_URL}/note/?user={user_id}&delete_flag=false&ordering=-update_time',
             headers=headers)
-        # req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/user_notes/',
-        #                    headers=headers)
-        # json_req = json.loads(req.text)
         json_req = ujson.loads(req.text)
         dct_ret = json_req.get('results')
         return dct_ret
+
+    @staticmethod
+    def query_note_by_id(token, note_id) -> dict:
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+                           headers=headers)
+        json_req = ujson.loads(req.text)
+        return json_req
+
+    @staticmethod
+    def update_note(token, note_id, user_id, notebook_id, title, content,
+                    note_type=NoteType.TextNote.value,
+                    favorite=False,
+                    delete_flag=False,
+                    top_flag=False):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        note_content_list = ['content', 'content', 'content', 'content', 'rich_content',
+                             'table_content', 'outline_content', 'picture_content', 'outline_content',
+                             'picture_content',
+                             'outline_content']
+        note_content_field = note_content_list[note_type]
+        user_input = {'user': user_id,
+                      'notebook': notebook_id,
+                      'title': title,
+                      note_content_field: content,
+                      'note_type': note_type,
+                      'favorite': favorite,
+                      'delete_flag': delete_flag,
+                      'top_flag': top_flag}
+        req = requests.put(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+                           headers=headers,
+                           data=user_input)
+        # return req.status_code == 200
+        return req
 
     @staticmethod
     def query_todolist(token):

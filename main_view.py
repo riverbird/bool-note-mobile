@@ -1,20 +1,21 @@
-from datetime import date, datetime
+from datetime import datetime
 
-from flet import Column, Icon, Row, \
-    Icons, Colors, padding, Card
-from flet.core import margin, border
-from flet.core.border import Border, BorderSide, BorderSideStrokeAlign
-from flet.core.box import BoxShadow
+from flet import Column, Row, Icons, Colors, padding
+from flet.core import border
+from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
 from flet.core.icon_button import IconButton
 from flet.core.list_view import ListView
 from flet.core.navigation_bar import NavigationBar, NavigationBarDestination
 from flet.core.pagelet import Pagelet
 from flet.core.progress_ring import ProgressRing
+from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment
 
 from api_request import APIRequest
+from note_type import NoteType
+
 
 class MainView(Column):
     def __init__(self, page):
@@ -72,15 +73,26 @@ class MainView(Column):
         notes = APIRequest.query_notes(token, user_id)
         if not notes:
             return
+        lst_note_type = ['文本笔记', '代码笔记', 'Markdown笔记',
+                         '备忘笔记', '富文本笔记', '表格笔记',
+                         '大纲笔记', '绘画笔记', '图表笔记',
+                         'PDF笔记', '时间轴笔记']
         for note in notes:
             dt_time = datetime.strptime(note.get('update_time'), '%Y-%m-%dT%H:%M:%S.%f')
             str_update_time = dt_time.strftime("%Y-%m-%d %H:%M:%S")
             note_item = Container(
                 content=Column(
                     controls=[
-                        Text(value=note.get('title', '--'),
-                             size=15,
-                             color=Colors.BLACK),
+                        Row(controls=[
+                            Text(value=note.get('title', '--'),
+                                 size=15,
+                                 color=Colors.BLACK),
+                            Text(value=lst_note_type[note.get('note_type')],
+                                 size=10,
+                                 color=Colors.GREY_600),
+                            ],
+                            alignment=MainAxisAlignment.SPACE_BETWEEN
+                        ),
                         Text(value=str_update_time,
                              size=9,
                              color=Colors.BLUE_600),
@@ -89,6 +101,7 @@ class MainView(Column):
                 data = note,
                 adaptive=True,
                 border_radius=2,
+                on_click=self.on_note_item_click,
                 border=border.only(None, None, None,
                                    BorderSide(1, Colors.GREY_200,BorderSideStrokeAlign.INSIDE))
             )
@@ -158,6 +171,23 @@ class MainView(Column):
         self.page.go(f'/tasklist?id={list_name}')
         progress_ring.visible = False
 
+    def on_button_refresh_click(self, e):
+        self.query_note_list()
+
+    def on_note_item_click(self, e):
+        note_data = e.control.data
+        note_id = note_data.get('id')
+        note_type = NoteType(note_data.get('note_type'))
+        if note_type in [NoteType.TextNote, NoteType.CodeNote,
+                         NoteType.MarkdownNote, NoteType.RichNote,
+                         NoteType.PDFNote]:
+            self.page.go(f'/view?id={note_id}')
+        else:
+            snack_bar = SnackBar(Text("暂不支持此类笔记查看!"))
+            e.control.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            e.control.page.update()
+
     def on_menu_click(self, e):
         self.drawer.open = True
         e.control.page.update()
@@ -188,11 +218,15 @@ class MainView(Column):
         title_bar = Container(
             content=Row(
                 controls=[
-                    IconButton(icon=Icons.MENU,icon_color=Colors.WHITE),
+                    IconButton(icon=Icons.MENU,
+                               icon_color=Colors.WHITE),
                     Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE),
-                    Container(),
-                    IconButton(icon=Icons.REFRESH, icon_color=Colors.WHITE),
-                    IconButton(icon=Icons.SEARCH, icon_color=Colors.WHITE),
+                    Container(expand=True),
+                    IconButton(icon=Icons.REFRESH,
+                               icon_color=Colors.WHITE,
+                               on_click=self.on_button_refresh_click),
+                    IconButton(icon=Icons.SEARCH,
+                               icon_color=Colors.WHITE),
                 ]
             ),
             height=45,
