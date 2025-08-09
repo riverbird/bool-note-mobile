@@ -1,17 +1,23 @@
 from datetime import datetime
 
 from flet import Column, Row, Icons, Colors, padding
-from flet.core import border
+from flet.core import border, border_radius
+from flet.core.alert_dialog import AlertDialog
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
+from flet.core.divider import Divider
+from flet.core.icon import Icon
 from flet.core.icon_button import IconButton
+from flet.core.image import Image
+from flet.core.list_tile import ListTile
 from flet.core.list_view import ListView
 from flet.core.navigation_bar import NavigationBar, NavigationBarDestination
+from flet.core.navigation_drawer import NavigationDrawer, NavigationDrawerPosition
 from flet.core.pagelet import Pagelet
-from flet.core.progress_ring import ProgressRing
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
-from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment
+from flet.core.text_button import TextButton
+from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ImageFit
 
 from api_request import APIRequest
 from note_type import NoteType
@@ -22,15 +28,31 @@ class MainView(Column):
         super().__init__()
         self.page = page
 
-        # self.drawer = NavigationDrawer(
-        #     position=NavigationDrawerPosition.START,
-        #     controls=[Container(
-        #         content=NavControl(page),
-        #         expand=1,
-        #         padding=0,
-        #         margin=0,
-        #         )]
-        # )
+        self.dlg_about = AlertDialog(
+            modal=True,
+            title=Text('关于'),
+            content=Column(controls=[Divider(height=1, color='gray'),
+                                     Text('布尔笔记v0.1.0'),
+                                     Text('浙江舒博特网络科技有限公司 出品'),
+                                     Text('官网: http://https://www.zjsbt.cn/service/derivatives'),
+                                     ],
+                           alignment=MainAxisAlignment.START,
+                           width=300,
+                           height=100,
+                           ),
+            actions=[TextButton("确定", on_click=self.on_about_ok_click), ],
+            actions_alignment=MainAxisAlignment.END,
+        )
+
+        self.drawer = NavigationDrawer(
+            position=NavigationDrawerPosition.START,
+            controls=[Container(
+                content=self.build_drawer(),
+                expand=1,
+                padding=0,
+                margin=0,
+                )]
+        )
 
         content = self.build_interface()
         pagelet = Pagelet(
@@ -45,18 +67,18 @@ class MainView(Column):
                                              label="笔记本",
                                              adaptive=True),
                 ],
-                height=60,
+                height=70,
                 selected_index=0,
                 on_change=self.on_navigation_bar_change
             ),
             content=content,
-            # drawer=self.drawer,
+            drawer=self.drawer,
             width=self.page.width,
             height=self.page.height,
             expand=True,
             adaptive=True,
         )
-        self.controls = [pagelet]
+        self.controls = [pagelet, self.dlg_about]
         self.query_note_list()
 
     def on_navigation_bar_change(self, event):
@@ -112,64 +134,8 @@ class MainView(Column):
         token = self.page.client_storage.get('token')
         dct_ret = APIRequest.query_user_info(token)
         dct_info['nickname'] = dct_ret.get('nick_name', '用户名')
-
-        dct_ret = APIRequest.query_todolist(token)
-        todo_data = dct_ret[0].get('todo_data')
-        dct_info['num_all'] = todo_data[0].get("count")
-        dct_info['num_today'] = todo_data[1].get("count")
-        dct_info['num_7days'] = todo_data[3].get("count")
-        dct_info['num_expired'] = todo_data[2].get("count")
         return dct_info
 
-    def nav_to_list(self, selected_nav, e):
-        progress_ring = ProgressRing(width=32, height=32, stroke_width=2)
-        progress_ring.top = self.page.height / 2 - progress_ring.height / 2
-        progress_ring.left = self.page.width / 2 - progress_ring.width / 2
-        e.control.page.overlay.append(progress_ring)
-        e.control.page.update()
-
-        list_name = selected_nav
-        if selected_nav == 'today':
-            list_title = '今天'
-        elif selected_nav == 'all':
-            list_title = '所有'
-        elif selected_nav == 'future':
-            list_title = '未来七天'
-        elif selected_nav == 'expired':
-            list_title = '已过期'
-        else:
-            list_title = '未知'
-        # token = self.page.client_storage.get('token')
-        # ctn_tasklist = Container(content=TaskListControl(token,
-        #                                                  list_name,
-        #                                                  list_title,
-        #                                                  False),
-        #                          expand=4,
-        #                          # height=600,
-        #                          padding=padding.only(left=10, top=10, right=20),
-        #                          )
-        # ctn_nav = Container(content=NavControl(token),
-        #                     # width=300,
-        #                     expand=1,
-        #                     padding=padding.only(right=10, top=10),
-        #                     bgcolor=Colors.WHITE,
-        #                     )
-        # rows_main = Row([ctn_nav,
-        #                  ctn_tasklist,
-        #                  ],
-        #                 alignment=MainAxisAlignment.SPACE_AROUND,
-        #                 vertical_alignment=CrossAxisAlignment.START,
-        #                 )
-        # ctn_main = Container(content=rows_main,
-        #                      expand=True,
-        #                      )
-        # self.page.add(ctn_main)
-        # self.page.update()
-        self.page.client_storage.set('list_name', list_name)
-        self.page.client_storage.set('list_title', list_title)
-        self.page.client_storage.set('list_show_finished', False)
-        self.page.go(f'/tasklist?id={list_name}')
-        progress_ring.visible = False
 
     def on_button_refresh_click(self, e):
         self.query_note_list()
@@ -190,6 +156,25 @@ class MainView(Column):
 
     def on_menu_click(self, e):
         self.drawer.open = True
+        e.control.page.update()
+
+    def on_about_click(self, e):
+        self.page.dialog = self.dlg_about
+        self.dlg_about.open = True
+        self.page.update()
+
+    def on_about_ok_click(self, e):
+        self.dlg_about.open = False
+        self.page.update()
+
+    def on_logout(self, e):
+        req_result = APIRequest.logout(self.page.client_storage.get('token'))
+        if req_result is True:
+            self.page.go('/login')
+            return
+        snack_bar = SnackBar(Text("用户退出登录请求失败!"))
+        e.control.page.overlay.append(snack_bar)
+        snack_bar.open = True
         e.control.page.update()
 
     def open_drawer(self, e):
@@ -213,13 +198,42 @@ class MainView(Column):
     # def did_mount(self):
     #     self.page.drawer = self.drawer
 
+    def build_drawer(self):
+        user_info = APIRequest.query_user_info(self.page.client_storage.get('token'))
+        avatar_url = user_info.get('avatar_url', f'/icons/head.png')
+        text_user = Text(user_info.get('nick_name', '用户名'), size=14)
+        img_avatar = Image(src=avatar_url,
+                                width=32, height=32,
+                                fit=ImageFit.CONTAIN,
+                                border_radius=border_radius.all(30))
+        row_head = Row(controls=[img_avatar,
+                                      text_user],
+                            alignment=MainAxisAlignment.SPACE_EVENLY,
+                            vertical_alignment=CrossAxisAlignment.CENTER,
+                            spacing=10)
+        col_drawer = Column(
+            controls=[row_head,
+                      Container(expand=True),
+                      ListTile(title=Text('关于我们'),
+                               leading=Icon(Icons.HELP),
+                               on_click=self.on_about_click,
+                      ),
+                      ListTile(title=Text('退出登录'),
+                               leading=Icon(Icons.EXIT_TO_APP),
+                               on_click=self.on_logout,
+                      ),
+            ],
+        )
+        return col_drawer
+
     def build_interface(self):
         # 标题栏
         title_bar = Container(
             content=Row(
                 controls=[
                     IconButton(icon=Icons.MENU,
-                               icon_color=Colors.WHITE),
+                               icon_color=Colors.WHITE,
+                               on_click=self.on_menu_click),
                     Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE),
                     Container(expand=True),
                     IconButton(icon=Icons.REFRESH,

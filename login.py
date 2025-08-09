@@ -378,7 +378,7 @@ class LoginControl(Column):
                     # bgcolor=Colors.WHITE,  # 透明背景
                 ),
                 Row([
-                    Image(src=f'/icons/shiqu-todo-logo.png',
+                    Image(src=f'/icons/shiqu-250.png',
                           width=64, height=64,
                           fit=ImageFit.CONTAIN,
                           border_radius=border_radius.all(30)),

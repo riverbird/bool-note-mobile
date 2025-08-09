@@ -1,12 +1,15 @@
 from flet.core import padding
+from flet.core.alert_dialog import AlertDialog
 from flet.core.colors import Colors
 from flet.core.column import Column
 from flet.core.container import Container
+from flet.core.divider import Divider
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.row import Row
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
+from flet.core.text_button import TextButton
 from flet.core.textfield import TextField
 from flet.core.types import MainAxisAlignment, ScrollMode
 
@@ -19,6 +22,7 @@ class NoteEditorView(Column):
         super().__init__()
         self.page = page
         self.note_info = self.get_note_info(note_id)
+
         self.controls = [self.build_interface()]
 
     def get_note_info(self, note_id):

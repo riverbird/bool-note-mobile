@@ -16,6 +16,7 @@ from main_view import MainView
 from note_detail import NoteDetailView
 from note_editor import NoteEditorView
 from notebook_view import NotebookView
+from notelist_view import NoteListView
 
 
 def login_interface(page: Page):
@@ -43,6 +44,11 @@ def note_editor_interface(page: Page, note_id):
                     maintain_bottom_view_padding=True,
                     expand=True)
 
+def notelist_view_interface(page: Page, notebook_id):
+    return SafeArea(NoteListView(page, notebook_id),
+                    maintain_bottom_view_padding=True,
+                    expand=True)
+
 def main(page: Page):
     # 页面属性
     page.title = '布尔笔记'
@@ -60,13 +66,13 @@ def main(page: Page):
         font_family='微软雅黑',
         date_picker_theme=DatePickerTheme(locale=Locale('zh', 'CN')),
         visual_density=VisualDensity.ADAPTIVE_PLATFORM_DENSITY,
-        use_material3=True)
+        use_material3=False)
     page.dark_theme = Theme(
         color_scheme_seed="green",
         font_family='微软雅黑',
         date_picker_theme=DatePickerTheme(locale=Locale('zh', 'CN')),
         visual_density=VisualDensity.ADAPTIVE_PLATFORM_DENSITY,
-        use_material3=True)
+        use_material3=False)
 
     # 路由处理
     def route_change(e):
@@ -100,6 +106,14 @@ def main(page: Page):
             note_id = int(note_id)
             page.views.append(View(e.route,
                                    [note_editor_interface(page, note_id)],
+                                   adaptive=True))
+        elif e.route.startswith('/list'):
+            parsed_url = urlparse(e.route)
+            query_params = parse_qs(parsed_url.query)
+            note_id = query_params.get('id', [None])[0]
+            note_id = int(note_id)
+            page.views.append(View(e.route,
+                                   [notelist_view_interface(page, note_id)],
                                    adaptive=True))
         page.update()
 
