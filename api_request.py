@@ -68,6 +68,25 @@ class APIRequest(object):
         return dct_ret
 
     @staticmethod
+    def query_favorite_notes(token):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        req = requests.get(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note/?favorite=true&delete_flag=false&ordering=-update_time',
+            headers=headers)
+        json_req = json.loads(req.text)
+        lst_ret = json_req.get('results')
+        return lst_ret
+
+    @staticmethod
+    def query_trash_notes(token):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/note/?delete_flag=true&ordering=-update_time',
+                           headers=headers)
+        json_req = json.loads(req.text)
+        lst_ret = json_req.get('results')
+        return lst_ret
+
+    @staticmethod
     def query_note_by_id(token, note_id) -> dict:
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
         req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',

@@ -55,7 +55,7 @@ def main(page: Page):
     page.window.icon = '/icons/app_icon.png'
     page.adaptive = True
     page.scroll = ScrollMode.ADAPTIVE
-    page.padding=padding.only(bottom=28)
+    # page.padding=padding.only(bottom=28)
     page.margin=margin.all(0)
     page.platform=PagePlatform.ANDROID
     page.vertical_alignment = MainAxisAlignment.CENTER

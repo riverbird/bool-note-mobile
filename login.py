@@ -141,7 +141,6 @@ class LoginControl(Column):
 
     def on_login_click(self, e):
         # 用户名密码登录
-        # self.page.bgcolor = '#f2f4f8' if self.page.theme_mode == 'light' else colors.BLACK87
         if self.view_status != LoginViewStatus.ViewLoginUsername:
             return
         if not self.str_username or not self.str_password:

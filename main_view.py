@@ -27,6 +27,7 @@ class MainView(Column):
     def __init__(self, page):
         super().__init__()
         self.page = page
+        self.selected_idx = -1
 
         self.dlg_about = AlertDialog(
             modal=True,
@@ -88,11 +89,17 @@ class MainView(Column):
             case 1:
                 self.page.go('/notebook_view')
 
-    def query_note_list(self):
+    def query_note_list(self, flag='recent'):
         self.note_list.controls.clear()
         token = self.page.client_storage.get('token')
         user_id = self.page.client_storage.get('user_id')
-        notes = APIRequest.query_notes(token, user_id)
+        match flag:
+            case 'favorites':
+                notes = APIRequest.query_favorite_notes(token)
+            case 'trash':
+                notes = APIRequest.query_trash_notes(token)
+            case _:
+                notes = APIRequest.query_notes(token, user_id)
         if not notes:
             return
         lst_note_type = ['文本笔记', '代码笔记', 'Markdown笔记',
@@ -180,61 +187,105 @@ class MainView(Column):
     def open_drawer(self, e):
         if self.page:
             if self.drawer not in self.page.controls:
-                # self.page.add(self.drawer)
-                # self.page.views.append(self.drawer)
-                # self.page.controls.append(self.drawer)
-                # self.page.overlay.append(self.drawer)
                 pass
-            # self.drawer.open = True
-            # self.page.open(self.drawer)
-            # self.drawer.open = True
-            # self.page.drawer = self.drawer
-            # self.page.drawer.open = True
-            # self.page.open(self.page.drawer)
             self.drawer.open = True
             self.page.update()
-            # self.drawer.update()
 
-    # def did_mount(self):
-    #     self.page.drawer = self.drawer
+    def on_recent_note_click(self, e):
+        self.query_note_list(flag='recent')
+        self.title_text.value = '近期笔记'
+        self.selected_idx = 0
+        self.page.update()
+
+    def on_favorites_note_click(self, e):
+        self.query_note_list(flag='favorites')
+        self.title_text.value = '收藏笔记'
+        self.selected_idx = 1
+        self.page.update()
+
+    def on_trash_note_click(self, e):
+        self.query_note_list(flag='trash')
+        self.title_text.value = '回收箱'
+        self.selected_idx = 2
+        self.page.update()
 
     def build_drawer(self):
         user_info = APIRequest.query_user_info(self.page.client_storage.get('token'))
         avatar_url = user_info.get('avatar_url', f'/icons/head.png')
-        text_user = Text(user_info.get('nick_name', '用户名'), size=14)
+        text_user = Text(
+            user_info.get('nick_name', '用户名'),
+            size=14,
+            color=Colors.WHITE
+        )
         img_avatar = Image(src=avatar_url,
-                                width=32, height=32,
-                                fit=ImageFit.CONTAIN,
-                                border_radius=border_radius.all(30))
-        row_head = Row(controls=[img_avatar,
-                                      text_user],
-                            alignment=MainAxisAlignment.SPACE_EVENLY,
-                            vertical_alignment=CrossAxisAlignment.CENTER,
-                            spacing=10)
+                           width=32,
+                           height=32,
+                           fit=ImageFit.CONTAIN,
+                           border_radius=border_radius.all(30)
+        )
+        head = Container(
+            content=Row(
+                controls=[img_avatar,
+                          text_user],
+                alignment=MainAxisAlignment.SPACE_AROUND,
+                # vertical_alignment=CrossAxisAlignment.CENTER,
+                # spacing=10
+            ),
+            bgcolor=Colors.BLUE_600,
+            adaptive=True,
+        )
         col_drawer = Column(
-            controls=[row_head,
-                      Container(expand=True),
-                      ListTile(title=Text('关于我们'),
-                               leading=Icon(Icons.HELP),
-                               on_click=self.on_about_click,
-                      ),
-                      ListTile(title=Text('退出登录'),
-                               leading=Icon(Icons.EXIT_TO_APP),
-                               on_click=self.on_logout,
-                      ),
+            controls=[
+                head,
+                ListTile(title=Text('近期笔记'),
+                         selected=self.selected_idx == 0,
+                         selected_tile_color=Colors.BLUE_100,
+                         hover_color=Colors.BLUE_50,
+                         leading=Icon(Icons.TIMELINE),
+                         on_click=self.on_recent_note_click,
+                ),
+                ListTile(title=Text('收藏笔记'),
+                         selected=self.selected_idx == 1,
+                         leading=Icon(Icons.STAR),
+                         selected_tile_color=Colors.BLUE_100,
+                         hover_color=Colors.BLUE_50,
+                         on_click=self.on_favorites_note_click,
+                ),
+                ListTile(title=Text('回收箱'),
+                         selected=self.selected_idx == 2,
+                         leading=Icon(Icons.DELETE),
+                         selected_tile_color=Colors.BLUE_100,
+                         hover_color=Colors.BLUE_50,
+                         data = 2,
+                         on_click=self.on_trash_note_click,
+                ),
+                Container(expand=True),
+                Divider(height=1,
+                        color=Colors.GREY_400
+                ),
+                ListTile(title=Text('关于我们'),
+                         leading=Icon(Icons.HELP),
+                         on_click=self.on_about_click,
+                ),
+                ListTile(title=Text('退出登录'),
+                         leading=Icon(Icons.EXIT_TO_APP),
+                         on_click=self.on_logout,
+                ),
             ],
+            alignment=MainAxisAlignment.START,
         )
         return col_drawer
 
     def build_interface(self):
         # 标题栏
+        self.title_text = Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE)
         title_bar = Container(
             content=Row(
                 controls=[
                     IconButton(icon=Icons.MENU,
                                icon_color=Colors.WHITE,
                                on_click=self.on_menu_click),
-                    Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE),
+                    self.title_text,
                     Container(expand=True),
                     IconButton(icon=Icons.REFRESH,
                                icon_color=Colors.WHITE,
@@ -244,6 +295,7 @@ class MainView(Column):
                 ]
             ),
             height=45,
+            border_radius=3,
             bgcolor=Colors.BLUE_600,
             padding=padding.all(0),
         )
