@@ -3,7 +3,7 @@ from urllib.parse import urlparse, parse_qs
 
 import flet
 from flet import Page, Theme
-from flet.core import padding, margin
+from flet.core import margin
 from flet.core.safe_area import SafeArea
 from flet.core.theme import DatePickerTheme
 from flet.core.types import VisualDensity, MainAxisAlignment, CrossAxisAlignment, ThemeMode, PagePlatform, ScrollMode, \
@@ -17,6 +17,7 @@ from note_detail import NoteDetailView
 from note_editor import NoteEditorView
 from notebook_view import NotebookView
 from notelist_view import NoteListView
+from search_result_view import SearchResultView
 
 
 def login_interface(page: Page):
@@ -46,6 +47,11 @@ def note_editor_interface(page: Page, note_id):
 
 def notelist_view_interface(page: Page, notebook_id):
     return SafeArea(NoteListView(page, notebook_id),
+                    maintain_bottom_view_padding=True,
+                    expand=True)
+
+def search_result_view_interface(page: Page, str_keyword):
+    return SafeArea(SearchResultView(page, str_keyword),
                     maintain_bottom_view_padding=True,
                     expand=True)
 
@@ -114,6 +120,13 @@ def main(page: Page):
             note_id = int(note_id)
             page.views.append(View(e.route,
                                    [notelist_view_interface(page, note_id)],
+                                   adaptive=True))
+        elif e.route.startswith('/search'):
+            parsed_url = urlparse(e.route)
+            query_params = parse_qs(parsed_url.query)
+            str_keyword = query_params.get('text', [None])[0]
+            page.views.append(View(e.route,
+                                   [search_result_view_interface(page, str_keyword)],
                                    adaptive=True))
         page.update()
 

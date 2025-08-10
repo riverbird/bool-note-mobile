@@ -291,7 +291,7 @@ class LoginControl(Column):
                                      # expand=True,
                                      on_click=self.on_login_click),
                         TextButton(text='验证码登录',
-                                   disabled=True,
+                                   disabled=False,
                                    on_click=self.on_id_code_login_click)
                     ],
                 ),
@@ -300,26 +300,6 @@ class LoginControl(Column):
                 # bgcolor=Colors.WHITE
             )
         )
-
-        # card_login_id_code = Card(
-        #     elevation=0,
-        #     content=Container(
-        #         content=Column(
-        #             [
-        #                 self.tf_phone_num,
-        #                 Row(
-        #                     [self.tf_verify_code,
-        #                      TextButton('获取验证码', on_click=self.on_send_sms)]
-        #                 ),
-        #                 FilledButton(text='登录', width=400, on_click=self.on_code_login_click),
-        #                 TextButton('密码登录', on_click=self.on_password_login_click)
-        #             ]
-        #         ),
-        #         width=400,
-        #         padding=10,
-        #         bgcolor=Colors.TRANSPARENT
-        #     )
-        # )
 
         card_reg = Card(
             elevation=0,
@@ -337,7 +317,6 @@ class LoginControl(Column):
                 ),
                 width=400,
                 padding=10,
-                # bgcolor=Colors.WHITE
             )
         )
 
@@ -376,15 +355,17 @@ class LoginControl(Column):
                     height=80,  # 控制空白高度
                     # bgcolor=Colors.WHITE,  # 透明背景
                 ),
-                Row([
-                    Image(src=f'/icons/shiqu-250.png',
-                          width=64, height=64,
-                          fit=ImageFit.CONTAIN,
-                          border_radius=border_radius.all(30)),
-                    Text('布尔笔记', size=24, color=Colors.BLUE,
-                         weight=FontWeight.BOLD,
-                         ),
-                ]),
+                Row(
+                    controls=[
+                        Image(src=f'/icons/shiqu-250.png',
+                            width=64, height=64,
+                            fit=ImageFit.CONTAIN,
+                            border_radius=border_radius.all(30)),
+                        Text('布尔笔记', size=24, color=Colors.BLUE,
+                            weight=FontWeight.BOLD,
+                        ),
+                    ]
+                ),
                 tabs_login,
             ],
 

@@ -142,8 +142,19 @@ class APIRequest(object):
         req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/notebook?user={user_id}',
                            headers=headers)
         json_req = json.loads(req.text)
-        dct_ret = json_req.get('results')
-        return dct_ret
+        lst_ret = json_req.get('results')
+        return lst_ret
+
+    @staticmethod
+    def add_notebook(token, user_id, notebook_name, parent_id=None):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        user_input = {'name': notebook_name,
+                      'user': user_id,
+                      'parent': parent_id}
+        req = requests.post(url=f'{SHIQU_SERVICE_BASE_URL}/notebook/',
+                            headers=headers,
+                            data=user_input)
+        return req.status_code == 201
 
     @staticmethod
     def query_notes_by_notebook(token, notebook_id):
@@ -164,12 +175,12 @@ class APIRequest(object):
         return json_req
 
     @staticmethod
-    def search_note(token, keyword, user_id):
+    def search_note(token, user_id, keyword, ):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
         # url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/?search={keyword}&user={user_id}&ordering=-create_time',
         req = requests.get(
             url=f'{SHIQU_SERVICE_BASE_URL}/note/?search={keyword}&user={user_id}&ordering=-create_time',
             headers=headers)
         json_req = json.loads(req.text)
-        dct_ret = json_req.get('results')
-        return dct_ret
+        lst_ret = json_req.get('results')
+        return lst_ret

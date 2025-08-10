@@ -17,7 +17,9 @@ from flet.core.pagelet import Pagelet
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.text_button import TextButton
-from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ImageFit
+from flet.core.text_style import TextStyle
+from flet.core.textfield import TextField
+from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ImageFit, VerticalAlignment, TextAlign
 
 from api_request import APIRequest
 from note_type import NoteType
@@ -209,6 +211,10 @@ class MainView(Column):
         self.selected_idx = 2
         self.page.update()
 
+    def on_search_note(self, e):
+        str_keyword = e.control.value
+        self.page.go(f'/search?text={str_keyword}')
+
     def build_drawer(self):
         user_info = APIRequest.query_user_info(self.page.client_storage.get('token'))
         avatar_url = user_info.get('avatar_url', f'/icons/head.png')
@@ -260,9 +266,9 @@ class MainView(Column):
                          on_click=self.on_trash_note_click,
                 ),
                 Container(expand=True),
-                Divider(height=1,
-                        color=Colors.GREY_400
-                ),
+                # Divider(height=1,
+                #         color=Colors.GREY_400
+                # ),
                 ListTile(title=Text('关于我们'),
                          leading=Icon(Icons.HELP),
                          on_click=self.on_about_click,
@@ -279,6 +285,17 @@ class MainView(Column):
     def build_interface(self):
         # 标题栏
         self.title_text = Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE)
+        tf_search = TextField(
+            hint_text='搜索笔记',
+            prefix_icon=Icons.SEARCH,
+            border_width=0,
+            bgcolor=Colors.BLUE_200,
+            expand=True,
+            height=30,
+            adaptive=True,
+            text_vertical_align=VerticalAlignment.CENTER,
+            on_submit=self.on_search_note,
+        )
         title_bar = Container(
             content=Row(
                 controls=[
@@ -286,12 +303,14 @@ class MainView(Column):
                                icon_color=Colors.WHITE,
                                on_click=self.on_menu_click),
                     self.title_text,
-                    Container(expand=True),
-                    IconButton(icon=Icons.REFRESH,
-                               icon_color=Colors.WHITE,
-                               on_click=self.on_button_refresh_click),
-                    IconButton(icon=Icons.SEARCH,
-                               icon_color=Colors.WHITE),
+                    # Container(expand=True),
+                    # IconButton(icon=Icons.REFRESH,
+                    #            icon_color=Colors.WHITE,
+                    #            on_click=self.on_button_refresh_click),
+                    # IconButton(icon=Icons.SEARCH,
+                    #            icon_color=Colors.WHITE),
+                    tf_search,
+                    Container(width=3),
                 ]
             ),
             height=45,
@@ -304,7 +323,7 @@ class MainView(Column):
         self.note_list = ListView(spacing=10,
                                   padding=20,
                                   # auto_scroll=True,
-                                  height=self.page.height - 110)
+                                  height=self.page.height - 150)
 
         col_notes = Column(
             controls = [

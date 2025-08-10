@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flet import Column, Row, Icons, Colors, padding
+from flet import Column, Row, Icons, Colors
 from flet.core import border
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
@@ -39,7 +39,6 @@ class NoteListView(Column):
     def query_note_list(self):
         self.note_list.controls.clear()
         token = self.page.client_storage.get('token')
-        user_id = self.page.client_storage.get('user_id')
         notes = APIRequest.query_notes_by_notebook(token, self.notebook_id)
         if not notes:
             return
