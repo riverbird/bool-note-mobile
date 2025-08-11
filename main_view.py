@@ -6,6 +6,7 @@ from flet.core.alert_dialog import AlertDialog
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
 from flet.core.divider import Divider
+from flet.core.floating_action_button import FloatingActionButton
 from flet.core.icon import Icon
 from flet.core.icon_button import IconButton
 from flet.core.image import Image
@@ -17,9 +18,8 @@ from flet.core.pagelet import Pagelet
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.text_button import TextButton
-from flet.core.text_style import TextStyle
 from flet.core.textfield import TextField
-from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ImageFit, VerticalAlignment, TextAlign
+from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ImageFit
 
 from api_request import APIRequest
 from note_type import NoteType
@@ -58,6 +58,17 @@ class MainView(Column):
         )
 
         content = self.build_interface()
+
+        floating_btn = FloatingActionButton(
+            icon=Icons.ADD,
+            bgcolor=Colors.BLUE,
+            foreground_color=Colors.WHITE,
+            data=0,
+            # bottom=24,
+            # right=16,
+            on_click=self.on_fab_pressed,
+        )
+
         pagelet = Pagelet(
             navigation_bar=NavigationBar(
                 destinations=[
@@ -74,6 +85,7 @@ class MainView(Column):
                 selected_index=0,
                 on_change=self.on_navigation_bar_change
             ),
+            floating_action_button=floating_btn,
             content=content,
             drawer=self.drawer,
             width=self.page.width,
@@ -145,6 +157,8 @@ class MainView(Column):
         dct_info['nickname'] = dct_ret.get('nick_name', '用户名')
         return dct_info
 
+    def on_fab_pressed(self, e):
+        self.page.go('/edit?id=null')
 
     def on_button_refresh_click(self, e):
         self.query_note_list()
@@ -289,11 +303,11 @@ class MainView(Column):
             hint_text='搜索笔记',
             prefix_icon=Icons.SEARCH,
             border_width=0,
-            bgcolor=Colors.BLUE_200,
+            bgcolor=Colors.BLUE_100,
             expand=True,
             height=30,
             adaptive=True,
-            text_vertical_align=VerticalAlignment.CENTER,
+            # text_vertical_align=VerticalAlignment.CENTER,
             on_submit=self.on_search_note,
         )
         title_bar = Container(
@@ -315,6 +329,7 @@ class MainView(Column):
             ),
             height=45,
             border_radius=3,
+            adaptive=True,
             bgcolor=Colors.BLUE_600,
             padding=padding.all(0),
         )

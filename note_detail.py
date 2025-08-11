@@ -173,6 +173,7 @@ class NoteDetailView(Column):
                 alignment=MainAxisAlignment.SPACE_BETWEEN
             ),
             height=45,
+            border_radius=3,
             bgcolor=Colors.BLUE_600,
             padding=padding.all(0),
         )

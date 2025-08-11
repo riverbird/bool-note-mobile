@@ -184,3 +184,21 @@ class APIRequest(object):
         json_req = json.loads(req.text)
         lst_ret = json_req.get('results')
         return lst_ret
+
+    @staticmethod
+    def add_note(token, user_id, notebook_id, title, content, note_type=0):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        note_content_list = ['content', 'content', 'content', 'content', 'rich_content',
+                             'table_content', 'outline_content', 'picture_content', 'outline_content',
+                             'picture_content',
+                             'outline_content']
+        note_content_field = note_content_list[note_type]
+        user_input = {'user': user_id,
+                      'notebook': notebook_id,
+                      'title': title,
+                      note_content_field: content,
+                      'note_type': note_type}
+        req = requests.post(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/',
+                            headers=headers,
+                            data=user_input)
+        return req

@@ -109,7 +109,10 @@ def main(page: Page):
             parsed_url = urlparse(e.route)
             query_params = parse_qs(parsed_url.query)
             note_id = query_params.get('id', [None])[0]
-            note_id = int(note_id)
+            if note_id == 'null':
+                note_id = None
+            else:
+                note_id = int(note_id)
             page.views.append(View(e.route,
                                    [note_editor_interface(page, note_id)],
                                    adaptive=True))

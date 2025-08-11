@@ -1,22 +1,17 @@
-from datetime import date, datetime
+# coding:utf-8
 
-from flet import Column, Icon, Row, \
-    Icons, Colors, padding, Card
-from flet.core import margin, border, border_radius
+from flet import Column, Icon, Row, Icons, Colors, padding
+from flet.core import border_radius
 from flet.core.alert_dialog import AlertDialog
-from flet.core.border import Border, BorderSide, BorderSideStrokeAlign
-from flet.core.box import BoxShadow
 from flet.core.container import Container
 from flet.core.divider import Divider
 from flet.core.expansion_tile import ExpansionTile, TileAffinity
 from flet.core.icon_button import IconButton
 from flet.core.image import Image
 from flet.core.list_tile import ListTile
-from flet.core.list_view import ListView
 from flet.core.navigation_bar import NavigationBar, NavigationBarDestination
 from flet.core.navigation_drawer import NavigationDrawer, NavigationDrawerPosition
 from flet.core.pagelet import Pagelet
-from flet.core.progress_ring import ProgressRing
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.text_button import TextButton
@@ -96,7 +91,7 @@ class NotebookView(Column):
             expand=True,
             adaptive=True,
         )
-        self.controls = [pagelet, self.dlg_about]
+        self.controls = [pagelet, self.dlg_about, self.dlg_add_notebook]
 
     def on_navigation_bar_change(self, event):
         match event.control.selected_index:
@@ -127,7 +122,8 @@ class NotebookView(Column):
             self.parent_notebook_id
         )
         if resp:
-            self.page.go('/notebook_view')
+            self.dlg_add_notebook.open = False
+            self.page.update()
             return
         else:
             snack_bar = SnackBar(Text("添加笔记本失败!"))
