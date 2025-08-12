@@ -204,10 +204,10 @@ class NotebookView(Column):
         tiles = []
         cols = Column(
             adaptive=True,
-            auto_scroll=True,
+            # auto_scroll=True,
             scroll=ScrollMode.AUTO,
             width=self.page.width,
-            height=self.page.height - 150,
+            height=self.page.height - 140,
         )
         for item in notebooks_list:
             if item.get('parent') is not None:

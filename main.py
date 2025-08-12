@@ -17,43 +17,72 @@ from note_detail import NoteDetailView
 from note_editor import NoteEditorView
 from notebook_view import NotebookView
 from notelist_view import NoteListView
+from search_note import SearchNoteView
 from search_result_view import SearchResultView
 
 
 def login_interface(page: Page):
-    return SafeArea(LoginControl(page),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    return SafeArea(
+        LoginControl(page),
+        maintain_bottom_view_padding=True,
+        adaptive=True,
+        expand=True
+    )
 
 def main_view_interface(page: Page):
-    return SafeArea(MainView(page),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    # return SafeArea(
+    #     MainView(page),
+    #     maintain_bottom_view_padding=True,
+    #     adaptive=True,
+    #     # bottom=True,
+    #     expand=True
+    # )
+    return MainView(page)
 
 def notebook_view_interface(page: Page):
-    return SafeArea(NotebookView(page),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    # return SafeArea(
+    #     NotebookView(page),
+    #     maintain_bottom_view_padding=True,
+    #     expand=True
+    # )
+    return NotebookView(page)
 
 def note_detail_view_interface(page: Page, note_id):
-    return SafeArea(NoteDetailView(page, note_id),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    return SafeArea(
+        NoteDetailView(page, note_id),
+        maintain_bottom_view_padding=True,
+        adaptive=True,
+        expand=True
+    )
 
 def note_editor_interface(page: Page, note_id):
-    return SafeArea(NoteEditorView(page, note_id),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    return SafeArea(
+        NoteEditorView(page, note_id),
+        maintain_bottom_view_padding=True,
+        adaptive=True,
+        expand=True
+    )
 
 def notelist_view_interface(page: Page, notebook_id):
-    return SafeArea(NoteListView(page, notebook_id),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    return SafeArea(
+        NoteListView(page, notebook_id),
+        maintain_bottom_view_padding=True,
+        expand=True
+    )
+
+def search_note_view_interface(page: Page):
+    return SafeArea(
+        SearchNoteView(page),
+        maintain_bottom_view_padding=True,
+        expand=True
+    )
 
 def search_result_view_interface(page: Page, str_keyword):
-    return SafeArea(SearchResultView(page, str_keyword),
-                    maintain_bottom_view_padding=True,
-                    expand=True)
+    return SafeArea(
+        SearchResultView(page, str_keyword),
+        maintain_bottom_view_padding=True,
+        expand=True
+    )
 
 def main(page: Page):
     # 页面属性
@@ -96,6 +125,13 @@ def main(page: Page):
             case '/notebook_view':
                 page.views.append(View('/notebook_view',
                                        [notebook_view_interface(page)]))
+            case '/query':
+                page.views.append(
+                    View(
+                        '/query',
+                              [search_note_view_interface(page)]
+                    )
+                )
 
         if e.route.startswith('/view'):
             parsed_url = urlparse(e.route)

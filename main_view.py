@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flet import Column, Row, Icons, Colors, padding
-from flet.core import border, border_radius
+from flet.core import border, border_radius, alignment, margin
 from flet.core.alert_dialog import AlertDialog
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
@@ -31,18 +31,21 @@ class MainView(Column):
         self.page = page
         self.selected_idx = -1
 
+        self.alignment = MainAxisAlignment.SPACE_BETWEEN,
+
         self.dlg_about = AlertDialog(
             modal=True,
             title=Text('关于'),
-            content=Column(controls=[Divider(height=1, color='gray'),
-                                     Text('布尔笔记v0.1.0'),
-                                     Text('浙江舒博特网络科技有限公司 出品'),
-                                     Text('官网: http://https://www.zjsbt.cn/service/derivatives'),
-                                     ],
-                           alignment=MainAxisAlignment.START,
-                           width=300,
-                           height=100,
-                           ),
+            content=Column(
+                controls=[Divider(height=1, color='gray'),
+                          Text('布尔笔记v0.1.0'),
+                          Text('浙江舒博特网络科技有限公司 出品'),
+                          Text('官网: http://https://www.zjsbt.cn/service/derivatives'),
+                          ],
+                alignment=MainAxisAlignment.START,
+                width=300,
+                height=90,
+            ),
             actions=[TextButton("确定", on_click=self.on_about_ok_click), ],
             actions_alignment=MainAxisAlignment.END,
         )
@@ -81,7 +84,7 @@ class MainView(Column):
                                              label="笔记本",
                                              adaptive=True),
                 ],
-                height=70,
+                # height=70,
                 selected_index=0,
                 on_change=self.on_navigation_bar_change
             ),
@@ -91,7 +94,7 @@ class MainView(Column):
             width=self.page.width,
             height=self.page.height,
             expand=True,
-            adaptive=True,
+            # adaptive=True,
         )
         self.controls = [pagelet, self.dlg_about]
         self.query_note_list()
@@ -211,23 +214,27 @@ class MainView(Column):
         self.query_note_list(flag='recent')
         self.title_text.value = '近期笔记'
         self.selected_idx = 0
+        self.drawer.open = False
         self.page.update()
 
     def on_favorites_note_click(self, e):
         self.query_note_list(flag='favorites')
         self.title_text.value = '收藏笔记'
         self.selected_idx = 1
+        self.drawer.open = False
         self.page.update()
 
     def on_trash_note_click(self, e):
         self.query_note_list(flag='trash')
         self.title_text.value = '回收箱'
         self.selected_idx = 2
+        self.drawer.open = False
         self.page.update()
 
     def on_search_note(self, e):
-        str_keyword = e.control.value
-        self.page.go(f'/search?text={str_keyword}')
+        # str_keyword = e.control.value
+        # self.page.go(f'/search?text={str_keyword}')
+        self.page.go('/query')
 
     def build_drawer(self):
         user_info = APIRequest.query_user_info(self.page.client_storage.get('token'))
@@ -252,6 +259,8 @@ class MainView(Column):
                 # spacing=10
             ),
             bgcolor=Colors.BLUE_600,
+            height=100,
+            alignment=alignment.center_left,
             adaptive=True,
         )
         col_drawer = Column(
@@ -299,17 +308,17 @@ class MainView(Column):
     def build_interface(self):
         # 标题栏
         self.title_text = Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE)
-        tf_search = TextField(
-            hint_text='搜索笔记',
-            prefix_icon=Icons.SEARCH,
-            border_width=0,
-            bgcolor=Colors.BLUE_100,
-            expand=True,
-            height=30,
-            adaptive=True,
-            # text_vertical_align=VerticalAlignment.CENTER,
-            on_submit=self.on_search_note,
-        )
+        # tf_search = TextField(
+        #     # hint_text='搜索笔记',
+        #     prefix_icon=Icons.SEARCH,
+        #     border_width=0,
+        #     bgcolor=Colors.BLUE_100,
+        #     expand=True,
+        #     # height=30,
+        #     adaptive=True,
+        #     # text_vertical_align=VerticalAlignment.CENTER,
+        #     on_submit=self.on_search_note,
+        # )
         title_bar = Container(
             content=Row(
                 controls=[
@@ -317,21 +326,24 @@ class MainView(Column):
                                icon_color=Colors.WHITE,
                                on_click=self.on_menu_click),
                     self.title_text,
-                    # Container(expand=True),
+                    Container(expand=True),
                     # IconButton(icon=Icons.REFRESH,
                     #            icon_color=Colors.WHITE,
                     #            on_click=self.on_button_refresh_click),
-                    # IconButton(icon=Icons.SEARCH,
-                    #            icon_color=Colors.WHITE),
-                    tf_search,
-                    Container(width=3),
-                ]
+                    IconButton(icon=Icons.SEARCH,
+                               icon_color=Colors.WHITE,
+                               on_click=self.on_search_note,
+                    ),
+                    # tf_search,
+                    # Container(width=3),
+                ],
             ),
             height=45,
             border_radius=3,
             adaptive=True,
             bgcolor=Colors.BLUE_600,
-            padding=padding.all(0),
+            # padding=padding.all(0),
+            # margin=margin.only(top=2, bottom=2)
         )
 
         # 笔记列表

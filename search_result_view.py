@@ -93,14 +93,14 @@ class SearchResultView(Column):
             e.control.page.update()
 
     def on_btn_back_click(self, e):
-        self.page.go('/main_view')
+        self.page.go('/query')
 
     def build_interface(self):
         # 标题栏
         title_bar = Container(
             content=Row(
                 controls=[
-                    IconButton(icon=Icons.ARROW_LEFT,
+                    IconButton(icon=Icons.ARROW_BACK,
                                icon_color=Colors.WHITE,
                                on_click=self.on_btn_back_click,
                     ),

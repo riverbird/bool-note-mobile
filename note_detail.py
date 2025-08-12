@@ -7,6 +7,7 @@ from flet.core.column import Column
 from flet.core.container import Container
 from flet.core.divider import Divider
 from flet.core.floating_action_button import FloatingActionButton
+from flet.core.form_field_control import InputBorder
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.list_view import ListView
@@ -179,8 +180,12 @@ class NoteDetailView(Column):
         )
 
         # 标题及内容
-        self.edit_title = TextField(value=self.note_info.get('title'),
-                                    read_only=True)
+        self.edit_title = TextField(
+            value=self.note_info.get('title'),
+            read_only=True,
+            border=InputBorder.UNDERLINE,
+            border_color=Colors.BLACK26,
+        )
         match NoteType(self.note_info.get('note_type')):
             case NoteType.MarkdownNote:
                 self.note_view = Markdown(

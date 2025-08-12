@@ -3,6 +3,7 @@ from flet.core.bottom_sheet import BottomSheet
 from flet.core.colors import Colors
 from flet.core.column import Column
 from flet.core.container import Container
+from flet.core.form_field_control import InputBorder
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.row import Row
@@ -36,6 +37,12 @@ class NoteEditorView(Column):
     def on_button_save_click(self, e):
         str_title = self.edit_title.value
         str_content = self.editor.value
+        if not str_title or not str_content:
+            snack_bar = SnackBar(Text("标题或正文不得为空!"))
+            e.control.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            e.control.page.update()
+            return
         if self.note_info is None:
             resp = APIRequest.add_note(
                 self.page.client_storage.get('token'),
@@ -156,8 +163,10 @@ class NoteEditorView(Column):
 
         # 标题及内容
         self.edit_title = TextField(
-            value=self.note_info.get('title') if self.note_info else '',
-            hint_text='标题'
+            value=self.note_info.get('title') if self.note_info else None,
+            hint_text='标题',
+            border=InputBorder.UNDERLINE,
+            border_color=Colors.BLACK26,
         )
         if self.note_info is not None:
             match NoteType(self.note_info.get('note_type')):
