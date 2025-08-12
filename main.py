@@ -1,4 +1,5 @@
 # coding:utf-8
+import os
 from urllib.parse import urlparse, parse_qs
 
 import flet
@@ -85,6 +86,11 @@ def search_result_view_interface(page: Page, str_keyword):
     )
 
 def main(page: Page):
+    # 让 requests / httpx / urllib3 使用我们自带的证书
+    certifi_path = os.path.join(os.path.dirname(__file__), "assets", "cacert.pem")
+    os.environ["SSL_CERT_FILE"] = certifi_path
+    os.environ["REQUESTS_CA_BUNDLE"] = certifi_path  # 如果用 requests
+
     # 页面属性
     page.title = '布尔笔记'
     page.window.icon = '/icons/app_icon.png'

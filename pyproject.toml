@@ -8,7 +8,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "flet==0.28.3",
-    # "flet-web",
+    "flet-web",
     "requests>=2.32.4",
     "certifi",
 ]
@@ -27,8 +27,12 @@ product_name = "布尔笔记"
 #template = "./flet-build-template"
 #template_dir = "flet-build-template"
 
+[tool.flet.build]
+include_packages = ["certifi"]
+
 [tool.flet.android]
 split_per_abi = true
+assets = ["assets"]
 
 [tool.flet.splash]   # 原生层
 #color   = "#FFFFFF"
