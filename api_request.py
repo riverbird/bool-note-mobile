@@ -11,31 +11,39 @@ class APIRequest(object):
     def login_by_password(username, password):
         user_input = {'username': username,
                       'password': password}
-        req = requests.post(url='https://restapi.10qu.com.cn/username_login/',
-                            data=user_input)
+        req = requests.post(
+            url='https://restapi.10qu.com.cn/username_login/',
+            data=user_input
+        )
         return req
 
     @staticmethod
     def send_sms(phone_num):
         user_input = {'mobile': phone_num}
-        req = requests.post(url='https://restapi.10qu.com.cn/sms_code/',
-                            data=user_input)
+        req = requests.post(
+            url='https://restapi.10qu.com.cn/sms_code/',
+            data=user_input
+        )
         return req
 
     @staticmethod
     def login_by_code(phone_num, sms_code):
         user_input = {'mobile': phone_num,
                       'sms_code': sms_code}
-        req = requests.post(url='https://restapi.10qu.com.cn/mobile_login/',
-                            data=user_input)
+        req = requests.post(
+            url='https://restapi.10qu.com.cn/mobile_login/',
+            data=user_input
+        )
         json_req = json.loads(req.text)
         return json_req
 
     @staticmethod
     def logout(token):
         headers = {'Authorization': f'Bearer {token}'}
-        req = requests.get(url=f'https://restapi.10qu.com.cn/logout/',
-                           headers=headers)
+        req = requests.get(
+            url=f'https://restapi.10qu.com.cn/logout/',
+            headers=headers
+        )
         json_req = json.loads(req.text)
         return json_req.get('code') == '0'
 
@@ -43,16 +51,20 @@ class APIRequest(object):
     def registry(username, password):
         user_input = {'custom_username': username,
                       'password': password}
-        req = requests.post(url='https://restapi.10qu.com.cn/username_register/',
-                            data=user_input)
+        req = requests.post(
+            url='https://restapi.10qu.com.cn/username_register/',
+            data=user_input
+        )
         json_req = json.loads(req.text)
         return json_req
 
     @staticmethod
     def query_user_info(token):
         headers = {'Authorization': f'Bearer {token}'}
-        req = requests.get(url='https://restapi.10qu.com.cn/user_info/',
-                           headers=headers)
+        req = requests.get(
+            url='https://restapi.10qu.com.cn/user_info/',
+            headers=headers
+        )
         json_req = json.loads(req.text)
         dct_ret = json_req.get('results')
         return dct_ret
@@ -80,8 +92,10 @@ class APIRequest(object):
     @staticmethod
     def query_trash_notes(token):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
-        req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/note/?delete_flag=true&ordering=-update_time',
-                           headers=headers)
+        req = requests.get(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note/?delete_flag=true&ordering=-update_time',
+            headers=headers
+        )
         json_req = json.loads(req.text)
         lst_ret = json_req.get('results')
         return lst_ret
@@ -89,8 +103,9 @@ class APIRequest(object):
     @staticmethod
     def query_note_by_id(token, note_id) -> dict:
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
-        req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
-                           headers=headers)
+        req = requests.get(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+            headers=headers)
         json_req = json.loads(req.text)
         return json_req
 
@@ -114,33 +129,40 @@ class APIRequest(object):
                       'favorite': favorite,
                       'delete_flag': delete_flag,
                       'top_flag': top_flag}
-        req = requests.put(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
-                           headers=headers,
-                           data=user_input)
-        # return req.status_code == 200
+        req = requests.put(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+            headers=headers,
+            data=user_input
+        )
         return req
 
     @staticmethod
     def delete_note(token, note_id):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
-        req = requests.delete(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
-                              headers=headers)
+        req = requests.delete(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+            headers=headers
+        )
         return req.status_code == 204
 
     @staticmethod
     def update_note_top_flag(token, note_id, top_flag):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
         user_input = {'top_flag': top_flag}
-        req = requests.patch(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
-                             headers=headers,
-                             data=user_input)
+        req = requests.patch(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+            headers=headers,
+            data=user_input
+        )
         return req
 
     @staticmethod
     def query_notebooks(token, user_id):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
-        req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/notebook?user={user_id}',
-                           headers=headers)
+        req = requests.get(
+            url=f'{SHIQU_SERVICE_BASE_URL}/notebook?user={user_id}',
+            headers=headers
+        )
         json_req = json.loads(req.text)
         lst_ret = json_req.get('results')
         return lst_ret
@@ -151,9 +173,11 @@ class APIRequest(object):
         user_input = {'name': notebook_name,
                       'user': user_id,
                       'parent': parent_id}
-        req = requests.post(url=f'{SHIQU_SERVICE_BASE_URL}/notebook/',
-                            headers=headers,
-                            data=user_input)
+        req = requests.post(
+            url=f'{SHIQU_SERVICE_BASE_URL}/notebook/',
+            headers=headers,
+            data=user_input
+        )
         return req.status_code == 201
 
     @staticmethod
@@ -169,15 +193,16 @@ class APIRequest(object):
     @staticmethod
     def query_notebook_by_id(token, notebook_id):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
-        req = requests.get(url=f'{SHIQU_SERVICE_BASE_URL}/notebook/{notebook_id}/',
-                           headers=headers)
+        req = requests.get(
+            url=f'{SHIQU_SERVICE_BASE_URL}/notebook/{notebook_id}/',
+            headers=headers
+        )
         json_req = json.loads(req.text)
         return json_req
 
     @staticmethod
     def search_note(token, user_id, keyword, ):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
-        # url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/?search={keyword}&user={user_id}&ordering=-create_time',
         req = requests.get(
             url=f'{SHIQU_SERVICE_BASE_URL}/note/?search={keyword}&user={user_id}&ordering=-create_time',
             headers=headers)
@@ -198,7 +223,9 @@ class APIRequest(object):
                       'title': title,
                       note_content_field: content,
                       'note_type': note_type}
-        req = requests.post(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/',
-                            headers=headers,
-                            data=user_input)
+        req = requests.post(
+            url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/',
+            headers=headers,
+            data=user_input
+        )
         return req

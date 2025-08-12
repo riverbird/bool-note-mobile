@@ -1,10 +1,10 @@
 # coding:utf-8
-import os
+# import os
 from urllib.parse import urlparse, parse_qs
 
 import flet
 from flet import Page, Theme
-from flet.core import margin
+from flet.core import margin, padding
 from flet.core.safe_area import SafeArea
 from flet.core.theme import DatePickerTheme
 from flet.core.types import VisualDensity, MainAxisAlignment, CrossAxisAlignment, ThemeMode, PagePlatform, ScrollMode, \
@@ -87,9 +87,9 @@ def search_result_view_interface(page: Page, str_keyword):
 
 def main(page: Page):
     # 让 requests / httpx / urllib3 使用我们自带的证书
-    certifi_path = os.path.join(os.path.dirname(__file__), "assets", "cacert.pem")
-    os.environ["SSL_CERT_FILE"] = certifi_path
-    os.environ["REQUESTS_CA_BUNDLE"] = certifi_path  # 如果用 requests
+    # certifi_path = os.path.join(os.path.dirname(__file__), "assets", "cacert.pem")
+    # os.environ["SSL_CERT_FILE"] = certifi_path
+    # os.environ["REQUESTS_CA_BUNDLE"] = certifi_path  # 如果用 requests
 
     # 页面属性
     page.title = '布尔笔记'
@@ -98,6 +98,7 @@ def main(page: Page):
     page.scroll = ScrollMode.ADAPTIVE
     # page.padding=padding.only(bottom=28)
     page.margin=margin.all(0)
+    page.padding=padding.all(0),
     page.platform=PagePlatform.ANDROID
     page.vertical_alignment = MainAxisAlignment.CENTER
     page.horizontal_alignment = CrossAxisAlignment.CENTER

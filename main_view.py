@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from flet import Column, Row, Icons, Colors, padding
-from flet.core import border, border_radius, alignment, margin
+from flet import Column, Row, Icons, Colors
+from flet.core import border, border_radius, alignment
 from flet.core.alert_dialog import AlertDialog
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
@@ -18,7 +18,6 @@ from flet.core.pagelet import Pagelet
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.text_button import TextButton
-from flet.core.textfield import TextField
 from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ImageFit
 
 from api_request import APIRequest
@@ -32,6 +31,8 @@ class MainView(Column):
         self.selected_idx = -1
 
         self.alignment = MainAxisAlignment.SPACE_BETWEEN,
+        self.spacing = 0
+        self.tight = True
 
         self.dlg_about = AlertDialog(
             modal=True,
@@ -361,5 +362,7 @@ class MainView(Column):
             horizontal_alignment=CrossAxisAlignment.START,
             adaptive=True,
             width=self.page.width,
+            spacing=0,
+            tight=True,
         )
         return col_notes

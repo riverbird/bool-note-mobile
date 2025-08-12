@@ -1,3 +1,4 @@
+# coding:utf-8
 from datetime import datetime
 
 from flet import Column, Row, Icons, Colors

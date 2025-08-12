@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flet.core import padding
+from flet.core import padding, alignment
 from flet.core.alert_dialog import AlertDialog
 from flet.core.colors import Colors
 from flet.core.column import Column
@@ -8,6 +8,7 @@ from flet.core.container import Container
 from flet.core.divider import Divider
 from flet.core.floating_action_button import FloatingActionButton
 from flet.core.form_field_control import InputBorder
+from flet.core.icon import Icon
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.list_view import ListView
@@ -60,13 +61,18 @@ class NoteDetailView(Column):
         self.dlg_info = AlertDialog(
             modal=True,
             title=Text('笔记信息'),
+            # icon=Icon(Icons.INFO),
             content=ListView(
                 controls=[
                     Text(f'标题:{self.note_info["title"]}'),
+                    Divider(thickness=1, color='gray'),
                     Text(f'创建日期:{str_update_time}'),
                     Text(f'更新日期:{str_create_time}'),
-            ],
-                             expand=True),
+                    Divider(thickness=1, color='gray'),
+                ],
+                height=100,
+            ),
+            # alignment=alignment.top_left,
             actions=[TextButton("确定", on_click=self.on_dlg_info_ok_click), ],
             actions_alignment=MainAxisAlignment.END,
             # on_dismiss=lambda e: print("对话框已关闭!"),
