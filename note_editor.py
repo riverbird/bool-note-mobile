@@ -247,9 +247,12 @@ class NoteEditorView(Column):
                 title_bar,
                 self.edit_title,
                 self.btn_notebook,
-                Column(controls=[self.editor],
-                       auto_scroll=True,
-                       scroll=ScrollMode.AUTO)
+                Column(
+                    controls=[self.editor],
+                    # auto_scroll=True,
+                    expand=True,
+                    scroll=ScrollMode.AUTO,
+                )
             ],
         )
         return cols_body

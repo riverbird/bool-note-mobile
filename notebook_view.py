@@ -25,6 +25,11 @@ class NotebookView(Column):
         super().__init__()
         self.page = page
         self.parent_notebook_id = None
+        self.parent_notebook_name = None
+
+        self.alignment = MainAxisAlignment.SPACE_BETWEEN,
+        self.spacing = 0
+        self.tight = True
 
         # 关于对话框
         self.dlg_about = AlertDialog(
@@ -47,12 +52,22 @@ class NotebookView(Column):
 
         # 添加笔记本
         self.tf_notebook = TextField(hint_text='请输入笔记本名称')
+        self.text_parent_name = Text('初始目录')
         self.dlg_add_notebook = AlertDialog(
             modal=True,
             title=Text('添加笔记本'),
-            content=self.tf_notebook,
-            actions=[TextButton("确定", on_click=self.on_dlg_add_notebook_ok_click),
-                     TextButton("取消", on_click=self.on_dlg_add_notebook_cancel_click)],
+            content=Column(
+                controls=[
+                    self.text_parent_name,
+                    self.tf_notebook,
+                ],
+                width=300,
+                height=90,
+            ),
+            actions=[
+                TextButton("确定", on_click=self.on_dlg_add_notebook_ok_click),
+                TextButton("取消", on_click=self.on_dlg_add_notebook_cancel_click)
+            ],
             actions_alignment=MainAxisAlignment.END,
             # on_dismiss=lambda e: print("Modal dialog dismissed!"),
         )
@@ -80,7 +95,7 @@ class NotebookView(Column):
                                              label="笔记本",
                                              adaptive=True),
                 ],
-                height=70,
+                # height=70,
                 selected_index=1,
                 on_change=self.on_navigation_bar_change
             ),
@@ -158,6 +173,7 @@ class NotebookView(Column):
     def on_notebook_parent_list_click(self, e):
         notebook_info = e.control.data
         self.parent_notebook_id = notebook_info.get('id')
+        self.parent_notebook_name = notebook_info.get('name')
 
     def on_notebook_list_click(self, e):
         notebook_info = e.control.data
@@ -165,6 +181,8 @@ class NotebookView(Column):
         self.page.go(f'/list?id={notebook_id}')
 
     def on_add_notebook(self, e):
+        parent_notebook_name = self.parent_notebook_name if self.parent_notebook_name else '无'
+        self.text_parent_name.value = f'父目录:{parent_notebook_name}'
         self.dlg_add_notebook.open = True
         self.page.update()
 
@@ -279,9 +297,10 @@ class NotebookView(Column):
                 #          on_click=self.on_trash_note_click,
                 # ),
                 Container(expand=True),
-                # Divider(height=1,
-                #         color=Colors.GREY_400
-                # ),
+                Divider(
+                    thickness=1,
+                    color=Colors.GREY_200
+                ),
                 ListTile(title=Text('关于我们'),
                          leading=Icon(Icons.HELP),
                          on_click=self.on_about_click,
@@ -291,7 +310,7 @@ class NotebookView(Column):
                          on_click=self.on_logout,
                 ),
             ],
-            alignment=MainAxisAlignment.START,
+            # alignment=MainAxisAlignment.START,
         )
         return col_drawer
 
@@ -335,5 +354,7 @@ class NotebookView(Column):
             # auto_scroll=True,
             # scroll=ScrollMode.AUTO,
             width=self.page.width,
+            spacing=0,
+            tight=True,
         )
         return col_notes

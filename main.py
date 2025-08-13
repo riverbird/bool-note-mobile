@@ -1,5 +1,4 @@
 # coding:utf-8
-# import os
 from urllib.parse import urlparse, parse_qs
 
 import flet
@@ -31,22 +30,30 @@ def login_interface(page: Page):
     )
 
 def main_view_interface(page: Page):
-    # return SafeArea(
-    #     MainView(page),
-    #     maintain_bottom_view_padding=True,
-    #     adaptive=True,
-    #     # bottom=True,
-    #     expand=True
-    # )
-    return MainView(page)
+    return SafeArea(
+        MainView(page),
+        # maintain_bottom_view_padding=True,
+        adaptive=True,
+        top=True,
+        left=False,
+        right=False,
+        bottom=False,
+        expand=True
+    )
+    # return MainView(page)
 
 def notebook_view_interface(page: Page):
-    # return SafeArea(
-    #     NotebookView(page),
-    #     maintain_bottom_view_padding=True,
-    #     expand=True
-    # )
-    return NotebookView(page)
+    return SafeArea(
+        NotebookView(page),
+        # maintain_bottom_view_padding=True,
+        adaptive=True,
+        top=True,
+        left=False,
+        bottom=False,
+        right=False,
+        expand=True
+    )
+    # return NotebookView(page)
 
 def note_detail_view_interface(page: Page, note_id):
     return SafeArea(
@@ -86,19 +93,14 @@ def search_result_view_interface(page: Page, str_keyword):
     )
 
 def main(page: Page):
-    # 让 requests / httpx / urllib3 使用我们自带的证书
-    # certifi_path = os.path.join(os.path.dirname(__file__), "assets", "cacert.pem")
-    # os.environ["SSL_CERT_FILE"] = certifi_path
-    # os.environ["REQUESTS_CA_BUNDLE"] = certifi_path  # 如果用 requests
-
     # 页面属性
     page.title = '布尔笔记'
     page.window.icon = '/icons/app_icon.png'
     page.adaptive = True
     page.scroll = ScrollMode.ADAPTIVE
     # page.padding=padding.only(bottom=28)
-    page.margin=margin.all(0)
-    page.padding=padding.all(0),
+    # page.margin=margin.all(0)
+    # page.padding=padding.only(left=0, right=0, top=10, bottom=10),
     page.platform=PagePlatform.ANDROID
     page.vertical_alignment = MainAxisAlignment.CENTER
     page.horizontal_alignment = CrossAxisAlignment.CENTER

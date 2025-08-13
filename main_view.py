@@ -53,12 +53,14 @@ class MainView(Column):
 
         self.drawer = NavigationDrawer(
             position=NavigationDrawerPosition.START,
-            controls=[Container(
-                content=self.build_drawer(),
-                expand=1,
-                padding=0,
-                margin=0,
-                )]
+            controls=[
+                Container(
+                    content=self.build_drawer(),
+                    expand=1,
+                    padding=0,
+                    margin=0,
+                )
+            ]
         )
 
         content = self.build_interface()
@@ -290,9 +292,10 @@ class MainView(Column):
                          on_click=self.on_trash_note_click,
                 ),
                 Container(expand=True),
-                # Divider(height=1,
-                #         color=Colors.GREY_400
-                # ),
+                Divider(
+                    thickness=1,
+                    color=Colors.GREY_200,
+                ),
                 ListTile(title=Text('关于我们'),
                          leading=Icon(Icons.HELP),
                          on_click=self.on_about_click,
@@ -302,7 +305,7 @@ class MainView(Column):
                          on_click=self.on_logout,
                 ),
             ],
-            alignment=MainAxisAlignment.START,
+            # alignment=MainAxisAlignment.START,
         )
         return col_drawer
 

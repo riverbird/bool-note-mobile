@@ -102,7 +102,7 @@ class NoteListView(Column):
         title_bar = Container(
             content=Row(
                 controls=[
-                    IconButton(icon=Icons.ARROW_LEFT,
+                    IconButton(icon=Icons.ARROW_BACK,
                                icon_color=Colors.WHITE,
                                on_click=self.on_btn_back_click,
                     ),

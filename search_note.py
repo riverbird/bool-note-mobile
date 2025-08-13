@@ -1,6 +1,7 @@
 import json
 
 from flet.core import padding
+from flet.core.border import Border, BorderSide
 from flet.core.colors import Colors
 from flet.core.column import Column
 from flet.core.container import Container
@@ -8,9 +9,11 @@ from flet.core.icon import Icon
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.list_view import ListView
+from flet.core.painting import Paint
 from flet.core.row import Row
 from flet.core.text import Text
 from flet.core.text_button import TextButton
+from flet.core.text_style import TextStyle
 from flet.core.textfield import TextField
 from flet.core.types import MainAxisAlignment
 
@@ -38,12 +41,18 @@ class SearchNoteView(Column):
         self.page.go(f'/search?text={str_keyword}')
 
     def on_btn_remove_history_click(self, e):
-        self.page.client_storage.remove('search_history')
+        if self.page.client_storage.remove('search_history'):
+            self.page.go('/query')
 
     def build_interface(self):
         tf_search = TextField(
             hint_text='搜索笔记',
+            hint_style=TextStyle(color=Colors.WHITE),
             prefix_icon=Icons.SEARCH,
+            # prefix_style=TextStyle(
+            #     color=Colors.WHITE,
+            #     foreground=Paint(color=Colors.WHITE),
+            # ),
             color=Colors.WHITE,
             border_width=0,
             bgcolor=Colors.BLUE_600,
@@ -66,7 +75,7 @@ class SearchNoteView(Column):
             height=45,
             border_radius=3,
             bgcolor=Colors.BLUE_600,
-            padding=padding.all(0),
+            # padding=padding.all(0),
         )
 
         # 搜索历史
@@ -81,12 +90,20 @@ class SearchNoteView(Column):
                         Text(value=item, expand=True),
                     ],
                 ),
+                border=Border(
+                    bottom=BorderSide(
+                        width=1,
+                        color=Colors.GREY_200,
+                    )
+                ),
                 data = item,
                 on_click=lambda e: self.on_query_note(e),
             )
             history_list.append(history_item_list)
         list_history = ListView(
             controls = history_list,
+            spacing=10,
+            adaptive=True,
         )
         # 清空历史
         btn_remove_history = Row(

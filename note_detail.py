@@ -8,7 +8,6 @@ from flet.core.container import Container
 from flet.core.divider import Divider
 from flet.core.floating_action_button import FloatingActionButton
 from flet.core.form_field_control import InputBorder
-from flet.core.icon import Icon
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.list_view import ListView
@@ -129,13 +128,39 @@ class NoteDetailView(Column):
         snack_bar.open = True
         e.control.page.update()
 
+    def on_make_note_favorite(self, e):
+        orig_favorite_flag = self.note_info.get('favorite')
+        dest_favorite_flag = not orig_favorite_flag
+        update_result = APIRequest.update_note_favorite_status(
+            self.page.client_storage.get('token'),
+            self.note_id,
+            dest_favorite_flag)
+        update_result_text = '成功' if update_result else '失败'
+        snack_bar = SnackBar(Text(f"修改笔记收藏状态{update_result_text}!"))
+        e.control.page.overlay.append(snack_bar)
+        snack_bar.open = True
+        e.control.page.update()
+
     def on_view_info(self, e):
         self.dlg_info.open = True
         self.page.update()
 
     def on_delete_note(self, e):
-        self.dlg_delete_confirm.open = True
-        self.page.update()
+        delete_flag = self.note_info.get('delete_flag')
+        if delete_flag:
+            self.dlg_delete_confirm.open = True
+            self.page.update()
+        else:
+            orig_delete_flag = self.note_info.get('delete_flag')
+            dest_delete_flag = not orig_delete_flag
+            update_result = APIRequest.update_note_delete_flag(
+                self.page.client_storage.get('token'),
+                self.note_id, dest_delete_flag)
+            update_result_text = '成功' if update_result else '失败'
+            snack_bar = SnackBar(Text(f"修改笔记删除状态{update_result_text}!"))
+            e.control.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            e.control.page.update()
 
     def on_dlg_info_ok_click(self, e):
         self.dlg_info.open = False
@@ -158,14 +183,29 @@ class NoteDetailView(Column):
         # 标题栏
         note_menu_btn = PopupMenuButton(
             items=[
-                PopupMenuItem(icon=Icons.VERTICAL_ALIGN_TOP,
-                              text='置顶',
-                              checked=self.note_info.get('top_flag'),
-                              on_click=self.on_make_note_top),
-                PopupMenuItem(icon=Icons.INFO, text='信息',
-                              on_click=self.on_view_info),
-                PopupMenuItem(icon=Icons.DELETE, text='删除',
-                              on_click=self.on_delete_note)
+                PopupMenuItem(
+                    icon=Icons.VERTICAL_ALIGN_TOP,
+                    text='置顶',
+                    checked=self.note_info.get('top_flag'),
+                    on_click=self.on_make_note_top
+                ),
+                PopupMenuItem(
+                    icon=Icons.STAR,
+                    text='收藏',
+                    checked=self.note_info.get('favorite'),
+                    on_click=self.on_make_note_favorite
+                ),
+                Divider(thickness=1, color=Colors.GREY_100),
+                PopupMenuItem(
+                    icon=Icons.INFO,
+                    text='信息',
+                    on_click=self.on_view_info
+                ),
+                PopupMenuItem(
+                    icon=Icons.DELETE,
+                    text='删除',
+                    on_click=self.on_delete_note
+                )
             ],
             icon_color=Colors.WHITE,
         )
@@ -221,9 +261,11 @@ class NoteDetailView(Column):
             controls=[
                 title_bar,
                 self.edit_title,
-                Column(controls=[self.note_view],
-                       auto_scroll=True,
-                       scroll=ScrollMode.AUTO)
+                Column(
+                    controls=[self.note_view],
+                    # auto_scroll=True,
+                    scroll=ScrollMode.AUTO
+                )
             ],
         )
         return cols_body

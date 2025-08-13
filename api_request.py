@@ -146,6 +146,15 @@ class APIRequest(object):
         return req.status_code == 204
 
     @staticmethod
+    def update_note_favorite_status(token, note_id, favorite_status):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        user_input = {'favorite': favorite_status}
+        req = requests.patch(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+                             headers=headers,
+                             data=user_input)
+        return req
+
+    @staticmethod
     def update_note_top_flag(token, note_id, top_flag):
         headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
         user_input = {'top_flag': top_flag}
@@ -154,6 +163,14 @@ class APIRequest(object):
             headers=headers,
             data=user_input
         )
+        return req
+
+    def update_note_delete_flag(token, note_id, delete_flag):
+        headers = {'Authorization': f'{SHIQU_SERVICE_AUTH_TYPE}{token}'}
+        user_input = {'delete_flag': delete_flag}
+        req = requests.patch(url=f'{SHIQU_SERVICE_BASE_URL}/note_detail/{note_id}/',
+                             headers=headers,
+                             data=user_input)
         return req
 
     @staticmethod
