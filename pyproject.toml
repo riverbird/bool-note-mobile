@@ -32,6 +32,7 @@ include_packages = ["certifi"]
 
 [tool.flet.android]
 split_per_abi = true
+abi_filters = ["arm64-v8a"]  # 指定支持的架构, "armeabi-v7a",
 assets = ["assets"]
 
 [tool.flet.splash]   # 原生层
