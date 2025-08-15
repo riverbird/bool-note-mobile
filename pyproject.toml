@@ -8,13 +8,13 @@ authors = [
 requires-python = "==3.12.*"
 dependencies = [
     "flet==0.28.3",
-    "flet-web==0.28.3",
+    # "flet-web==0.28.3",
     "requests>=2.32.4",
     "certifi==2025.8.3",
 ]
 
 [[tool.uv.index]]
-url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+url = "https://mirrors.aliyun.com/pypi/simple/"
 default = true
 
 [tool.flet]
@@ -26,14 +26,18 @@ product_name = "布尔笔记"
 #module_name = "main"
 #template = "./flet-build-template"
 #template_dir = "flet-build-template"
+template_dir = "C:/Users/river/.flet/templates/flet-build-template"
+build_arch = "arm64-v8a"
+target_arch = "arm64-v8a"
 
 [tool.flet.build]
-include_packages = ["certifi"]
+include_packages = ["certifi==2025.8.3"]
 
 [tool.flet.android]
 split_per_abi = true
 abi_filters = ["arm64-v8a"]  # 指定支持的架构, "armeabi-v7a",
 assets = ["assets"]
+target_arch = ["arm64-v8a"]
 
 [tool.flet.splash]   # 原生层
 #color   = "#FFFFFF"
