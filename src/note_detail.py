@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from flet.core import padding, alignment
+from flet.core import padding
 from flet.core.alert_dialog import AlertDialog
 from flet.core.colors import Colors
 from flet.core.column import Column
@@ -22,8 +22,8 @@ from flet.core.textfield import TextField
 from flet.core.types import MainAxisAlignment, ScrollMode
 from flet.core.webview import WebView
 
-from api_request import APIRequest
-from note_type import NoteType
+from src.api_request import APIRequest
+from src.note_type import NoteType
 
 
 class NoteDetailView(Column):
