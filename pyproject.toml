@@ -12,6 +12,7 @@ dependencies = [
     "requests>=2.32.4",
     "certifi==2025.8.3",
 ]
+module-name = "src/main.py"
 
 [[tool.uv.index]]
 url = "https://mirrors.aliyun.com/pypi/simple/"
@@ -23,8 +24,9 @@ product = "shiqu-note"
 company = "浙江舒博特网络科技有限公司"
 copyright = "Copyright (C) 2025 by Superiot"
 product_name = "布尔笔记"
-#module_name = "main"
-#template = "./flet-build-template"
+script = "main.py"
+module-name = "src/main.py"
+# template = "https://gitee.com/riverbird/flet-build-template.git"
 #template_dir = "flet-build-template"
 template_dir = "C:/Users/river/.flet/templates/flet-build-template"
 build_arch = "arm64-v8a"

@@ -4,7 +4,7 @@ from flet.core.list_tile import ListTile
 from flet.core.text import Text
 from flet.core.types import MainAxisAlignment, CrossAxisAlignment, ScrollMode
 
-from api_request import APIRequest
+from src.api_request import APIRequest
 
 class SelectNotebookView(Column):
     def __init__(self, page):

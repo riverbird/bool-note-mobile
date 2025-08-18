@@ -197,5 +197,5 @@ def main(page: Page):
 
 flet.app(
     target=main,
-    assets_dir='assets',
-    view=flet.AppView.WEB_BROWSER)
+    assets_dir='../assets',
+    view=flet.AppView.FLET_APP)

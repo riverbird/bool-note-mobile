@@ -18,7 +18,7 @@ from flet.core.text_button import TextButton
 from flet.core.textfield import TextField
 from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ScrollMode, ImageFit
 
-from api_request import APIRequest
+from src.api_request import APIRequest
 
 class NotebookView(Column):
     def __init__(self, page):
