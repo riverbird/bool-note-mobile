@@ -1,6 +1,5 @@
 import json
 
-from flet.core import padding
 from flet.core.border import Border, BorderSide
 from flet.core.colors import Colors
 from flet.core.column import Column
@@ -9,7 +8,6 @@ from flet.core.icon import Icon
 from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.list_view import ListView
-from flet.core.painting import Paint
 from flet.core.row import Row
 from flet.core.text import Text
 from flet.core.text_button import TextButton

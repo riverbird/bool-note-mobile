@@ -11,7 +11,7 @@ from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment
 
-from src.api_request import APIRequest
+from api_request import APIRequest
 from note_type import NoteType
 
 

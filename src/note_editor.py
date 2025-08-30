@@ -13,7 +13,7 @@ from flet.core.text_button import TextButton
 from flet.core.textfield import TextField
 from flet.core.types import MainAxisAlignment, ScrollMode, CrossAxisAlignment, FontWeight
 
-from src.api_request import APIRequest
+from api_request import APIRequest
 from components.custom_text_field import CustomTextField
 from note_type import NoteType
 from select_notebook_view import SelectNotebookView

@@ -3,7 +3,6 @@ from urllib.parse import urlparse, parse_qs
 
 import flet
 from flet import Page, Theme
-from flet.core import margin, padding
 from flet.core.safe_area import SafeArea
 from flet.core.theme import DatePickerTheme
 from flet.core.types import VisualDensity, MainAxisAlignment, CrossAxisAlignment, ThemeMode, PagePlatform, ScrollMode, \

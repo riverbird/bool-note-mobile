@@ -1,10 +1,11 @@
+# coding:utf-8
 from flet import Column, Icon, Icons, Colors
 from flet.core.expansion_tile import ExpansionTile, TileAffinity
 from flet.core.list_tile import ListTile
 from flet.core.text import Text
 from flet.core.types import MainAxisAlignment, CrossAxisAlignment, ScrollMode
 
-from src.api_request import APIRequest
+from api_request import APIRequest
 
 class SelectNotebookView(Column):
     def __init__(self, page):
