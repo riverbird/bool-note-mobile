@@ -1,5 +1,7 @@
+# coding:utf-8
 import json
 
+from flet.core.app_bar import AppBar
 from flet.core.border import Border, BorderSide
 from flet.core.colors import Colors
 from flet.core.column import Column
@@ -9,11 +11,10 @@ from flet.core.icon_button import IconButton
 from flet.core.icons import Icons
 from flet.core.list_view import ListView
 from flet.core.row import Row
+from flet.core.safe_area import SafeArea
 from flet.core.text import Text
 from flet.core.text_button import TextButton
-from flet.core.text_style import TextStyle
 from flet.core.textfield import TextField
-from flet.core.types import MainAxisAlignment
 
 class SearchNoteView(Column):
     def __init__(self, page):
@@ -21,61 +22,75 @@ class SearchNoteView(Column):
         self.page = page
         self.controls = [self.build_interface()]
 
+        tf_search = TextField(
+            hint_text='搜索笔记',
+            color=Colors.WHITE,
+            border_width=0,
+            bgcolor=Colors.BLUE_600,
+            expand=True,
+            adaptive=True,
+            on_submit=self.on_search_note,
+        )
+        self.page.appbar = AppBar(
+            title=tf_search,
+            bgcolor=Colors.BLUE,
+            color=Colors.WHITE,
+            leading=IconButton(
+                icon=Icons.ARROW_BACK,
+                tooltip='返回',
+                on_click=self.on_button_back_click,
+            ),
+        )
+        self.page.floating_action_button = None
+        self.page.drawer = None
+        self.page.navigation_bar = None
+
     def on_button_back_click(self, e):
-        self.page.go('/main_view')
+        # 跳转至主界面
+        self.page.controls.clear()
+        from main_view import MainView
+        page_view = SafeArea(
+            MainView(self.page),
+            adaptive=True,
+            expand=True
+        )
+        self.page.controls.append(page_view)
+        self.page.update()
 
     def on_search_note(self, e):
         str_keyword = e.control.value
-
         raw = self.page.client_storage.get('search_history')
         history = json.loads(raw) if raw else []
         history.append(str_keyword)
         self.page.client_storage.set('search_history', json.dumps(history))
 
-        self.page.go(f'/search?text={str_keyword}')
+        self.page.controls.clear()
+        from search_result_view import SearchResultView
+        page_view = SafeArea(
+            SearchResultView(self.page, str_keyword),
+            adaptive=True,
+            expand=True
+        )
+        self.page.controls.append(page_view)
+        self.page.update()
 
     def on_query_note(self, e):
         str_keyword = e.control.data
-        self.page.go(f'/search?text={str_keyword}')
+        self.page.controls.clear()
+        from search_result_view import SearchResultView
+        page_view = SafeArea(
+            SearchResultView(self.page, str_keyword),
+            adaptive=True,
+            expand=True
+        )
+        self.page.controls.append(page_view)
+        self.page.update()
 
     def on_btn_remove_history_click(self, e):
         if self.page.client_storage.remove('search_history'):
-            self.page.go('/query')
+            self.controls[0].controls[0].clean()
 
     def build_interface(self):
-        tf_search = TextField(
-            hint_text='搜索笔记',
-            hint_style=TextStyle(color=Colors.WHITE),
-            prefix_icon=Icons.SEARCH,
-            # prefix_style=TextStyle(
-            #     color=Colors.WHITE,
-            #     foreground=Paint(color=Colors.WHITE),
-            # ),
-            color=Colors.WHITE,
-            border_width=0,
-            bgcolor=Colors.BLUE_600,
-            expand=True,
-            # height=30,
-            adaptive=True,
-            # text_vertical_align=VerticalAlignment.CENTER,
-            on_submit=self.on_search_note,
-        )
-        title_bar = Container(
-            content=Row(
-                controls=[
-                    IconButton(icon=Icons.ARROW_BACK,
-                               icon_color=Colors.WHITE,
-                               on_click=self.on_button_back_click),
-                    tf_search,
-                ],
-                alignment=MainAxisAlignment.SPACE_BETWEEN
-            ),
-            height=45,
-            border_radius=3,
-            bgcolor=Colors.BLUE_600,
-            # padding=padding.all(0),
-        )
-
         # 搜索历史
         search_history_value = self.page.client_storage.get('search_history')
         search_history = json.loads(search_history_value) if search_history_value else []
@@ -94,12 +109,12 @@ class SearchNoteView(Column):
                         color=Colors.GREY_200,
                     )
                 ),
-                data = item,
+                data=item,
                 on_click=lambda e: self.on_query_note(e),
             )
             history_list.append(history_item_list)
         list_history = ListView(
-            controls = history_list,
+            controls=history_list,
             spacing=10,
             adaptive=True,
         )
@@ -118,7 +133,7 @@ class SearchNoteView(Column):
         # 布局
         cols_body = Column(
             controls=[
-                title_bar,
+                # title_bar,
                 list_history,
                 btn_remove_history,
             ],

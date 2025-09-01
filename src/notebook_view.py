@@ -1,8 +1,9 @@
 # coding:utf-8
-
-from flet import Column, Icon, Row, Icons, Colors, padding
+import httpx
+from flet import Column, Icon, Row, Icons, Colors
 from flet.core import border_radius
 from flet.core.alert_dialog import AlertDialog
+from flet.core.app_bar import AppBar
 from flet.core.container import Container
 from flet.core.divider import Divider
 from flet.core.expansion_tile import ExpansionTile, TileAffinity
@@ -11,12 +12,14 @@ from flet.core.image import Image
 from flet.core.list_tile import ListTile
 from flet.core.navigation_bar import NavigationBar, NavigationBarDestination
 from flet.core.navigation_drawer import NavigationDrawer, NavigationDrawerPosition
-from flet.core.pagelet import Pagelet
+from flet.core.progress_bar import ProgressBar
+from flet.core.progress_ring import ProgressRing
+from flet.core.safe_area import SafeArea
 from flet.core.snack_bar import SnackBar
 from flet.core.text import Text
 from flet.core.text_button import TextButton
 from flet.core.textfield import TextField
-from flet.core.types import FontWeight, MainAxisAlignment, CrossAxisAlignment, ScrollMode, ImageFit
+from flet.core.types import MainAxisAlignment, CrossAxisAlignment, ScrollMode, ImageFit
 
 from api_request import APIRequest
 
@@ -38,7 +41,7 @@ class NotebookView(Column):
             content=Column(
                 controls=[
                     Divider(height=1, color='gray'),
-                    Text('布尔笔记v0.1.0'),
+                    Text('布尔笔记v0.2.0'),
                     Text('浙江舒博特网络科技有限公司 出品'),
                     Text('官网: http://https://www.zjsbt.cn/service/derivatives'),
                 ],
@@ -72,22 +75,57 @@ class NotebookView(Column):
             # on_dismiss=lambda e: print("Modal dialog dismissed!"),
         )
 
-        self.drawer = NavigationDrawer(
-            position=NavigationDrawerPosition.START,
-            controls=[Container(
-                content=self.build_drawer(),
-                expand=1,
-                padding=0,
-                margin=0,
-            )]
+        self.page.appbar = AppBar(
+            title=Text('笔记本', color=Colors.WHITE),
+            bgcolor=Colors.BLUE,
+            color=Colors.WHITE,
+            actions=[
+                IconButton(
+                    icon=Icons.ADD,
+                    on_click=self.on_add_notebook,
+                ),
+            ],
         )
 
-        content = self.build_interface()
-        pagelet = Pagelet(
-            navigation_bar=NavigationBar(
+        # 抽屉
+        self.page.run_task(self.build_drawer)
+        # self.page.drawer = NavigationDrawer(
+        #     position=NavigationDrawerPosition.START,
+        #     controls=[Container(
+        #         content=self.build_drawer(),
+        #         expand=1,
+        #         padding=0,
+        #         margin=0,
+        #     )]
+        # )
+
+        # pagelet = Pagelet(
+        #     navigation_bar=NavigationBar(
+        #         destinations=[
+        #             NavigationBarDestination(icon=Icons.TIMELINE_OUTLINED,
+        #                                      selected_icon=Icons.TIMELINE,
+        #                                      label="近期笔记",
+        #                                      adaptive=True),
+        #             NavigationBarDestination(icon=Icons.CATEGORY_OUTLINED,
+        #                                      selected_icon=Icons.CATEGORY,
+        #                                      label="笔记本",
+        #                                      adaptive=True),
+        #         ],
+        #         # height=70,
+        #         selected_index=1,
+        #         on_change=self.on_navigation_bar_change
+        #     ),
+        #     content=content,
+        #     drawer=self.drawer,
+        #     width=self.page.width,
+        #     height=self.page.height,
+        #     expand=True,
+        #     adaptive=True,
+        # )
+        self.page.navigation_bar=NavigationBar(
                 destinations=[
-                    NavigationBarDestination(icon=Icons.TIMELINE_OUTLINED,
-                                             selected_icon=Icons.TIMELINE,
+                    NavigationBarDestination(icon=Icons.NOTES_OUTLINED,
+                                             selected_icon=Icons.NOTES,
                                              label="近期笔记",
                                              adaptive=True),
                     NavigationBarDestination(icon=Icons.CATEGORY_OUTLINED,
@@ -98,26 +136,28 @@ class NotebookView(Column):
                 # height=70,
                 selected_index=1,
                 on_change=self.on_navigation_bar_change
-            ),
-            content=content,
-            drawer=self.drawer,
-            width=self.page.width,
-            height=self.page.height,
-            expand=True,
-            adaptive=True,
         )
-        self.controls = [pagelet, self.dlg_about, self.dlg_add_notebook]
+        self.page.floating_action_button = None
+
+        self.controls = [self.dlg_about, self.dlg_add_notebook]
+        self.page.run_task(self.build_interface)
 
     def on_navigation_bar_change(self, event):
         match event.control.selected_index:
             case 0:
-                self.page.go('/main_view')
+                # self.page.go('/main_view')
+                self.page.controls.clear()
+                from main_view import MainView
+                page_view = SafeArea(
+                    MainView(self.page),
+                    adaptive=True,
+                    expand=True
+                )
+                self.page.controls.append(page_view)
+                self.page.update()
             case 1:
-                self.page.go('/notebook_view')
-
-    def on_menu_click(self, e):
-        self.drawer.open = True
-        e.control.page.update()
+                # self.page.go('/notebook_view')
+                pass
 
     def on_about_click(self, e):
         self.page.dialog = self.dlg_about
@@ -150,22 +190,63 @@ class NotebookView(Column):
         self.dlg_add_notebook.open = False
         self.page.update()
 
-    def on_logout(self, e):
-        req_result = APIRequest.logout(self.page.client_storage.get('token'))
-        if req_result is True:
-            self.page.go('/login')
-            return
-        snack_bar = SnackBar(Text("用户退出登录请求失败!"))
-        e.control.page.overlay.append(snack_bar)
-        snack_bar.open = True
+    async def on_logout(self, e):
+        url = 'https://restapi.10qu.com.cn/logout/'
+        token = await self.page.client_storage.get_async('token')
+        headers = {"Authorization": f'Bearer {token}'}
+        progress_ring = ProgressRing(width=32, height=32, stroke_width=2)
+        progress_ring.top = self.page.height / 2 - progress_ring.height / 2
+        progress_ring.left = self.page.width / 2 - progress_ring.width / 2
+        e.control.page.overlay.append(progress_ring)
         e.control.page.update()
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.get(
+                    url,
+                    headers=headers,
+                )
+                resp.raise_for_status()
+                if resp.status_code != 200:
+                    snack_bar = SnackBar(Text("退出登录失败，请稍后重新再试。"))
+                    e.control.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    progress_ring.visible = False
+                    e.control.page.update()
+                    return
+                data = resp.json()
+                if data.get('code') != '0':
+                    snack_bar = SnackBar(Text("退出登录失败，请稍后重新再试。"))
+                    e.control.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    progress_ring.visible = False
+                    e.control.page.update()
+                    return
+        except httpx.HTTPError as ex:
+            snack_bar = SnackBar(Text(f"退出登录失败:{str(ex)}"))
+            e.control.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            progress_ring.visible = False
+            e.control.page.update()
+        progress_ring.visible = False
 
-    def open_drawer(self, e):
-        if self.page:
-            if self.drawer not in self.page.controls:
-                pass
-            self.drawer.open = True
-            self.page.update()
+        # 跳转至登录界面
+        await self.page.client_storage.clear_async()
+        from login import LoginControl
+        page_view = SafeArea(
+            LoginControl(self.page),
+            adaptive=True,
+            expand=True
+        )
+        self.page.controls.clear()
+        self.page.controls.append(page_view)
+        self.page.update()
+
+    # def open_drawer(self, e):
+    #     if self.page:
+    #         if self.drawer not in self.page.controls:
+    #             pass
+    #         self.drawer.open = True
+    #         self.page.update()
 
     # def did_mount(self):
     #     self.page.drawer = self.drawer
@@ -177,8 +258,16 @@ class NotebookView(Column):
 
     def on_notebook_list_click(self, e):
         notebook_info = e.control.data
-        notebook_id = notebook_info.get('id')
-        self.page.go(f'/list?id={notebook_id}')
+        # self.page.go(f'/list?id={notebook_id}')
+        self.page.controls.clear()
+        from notelist_view import NoteListView
+        page_view = SafeArea(
+            NoteListView(self.page, notebook_info),
+            adaptive=True,
+            expand=True
+        )
+        self.page.controls.append(page_view)
+        self.page.update()
 
     def on_add_notebook(self, e):
         parent_notebook_name = self.parent_notebook_name if self.parent_notebook_name else '无'
@@ -212,54 +301,94 @@ class NotebookView(Column):
                 )
                 parent_node.controls.append(list_tile)
 
-    def build_notebooks_list(self):
-        notebooks_list = APIRequest.query_notebooks(
-            self.page.client_storage.get('token'),
-            self.page.client_storage.get('user_id')
-        )
-        if not notebooks_list:
-            return
-        tiles = []
+    async def build_notebooks_list(self):
+        token = await self.page.client_storage.get_async('token')
+        user_id = await self.page.client_storage.get_async('user_id')
+        headers = {"Authorization": f'Bearer {token}'}
+        url = f'https://restapi.10qu.com.cn/notebook?user={user_id}'
         cols = Column(
             adaptive=True,
-            # auto_scroll=True,
             scroll=ScrollMode.AUTO,
             width=self.page.width,
             height=self.page.height - 140,
         )
-        for item in notebooks_list:
-            if item.get('parent') is not None:
-                continue
-            tile = ExpansionTile(
-                title=Text(item.get('name')),
-                leading=Icon(name=Icons.FOLDER, color=Colors.YELLOW_800),
-                affinity=TileAffinity.PLATFORM,
-                maintain_state=True,
-                collapsed_text_color=Colors.BLACK,
-                text_color=Colors.BLACK,
-                trailing=Icon(Icons.ARROW_DROP_DOWN),
-                data = item,
-                on_change=self.on_notebook_parent_list_click,
-            )
-            tiles.append(tile)
-            self.add_sub_notebook(item, tile)
-        cols.controls = tiles
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.get(
+                    url,
+                    headers=headers,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                notebooks_list = data.get('results')
+                if not notebooks_list:
+                    return None
+                tiles = []
+                for item in notebooks_list:
+                    if item.get('parent') is not None:
+                        continue
+                    tile = ExpansionTile(
+                        title=Text(item.get('name')),
+                        leading=Icon(name=Icons.FOLDER, color=Colors.YELLOW_800),
+                        affinity=TileAffinity.PLATFORM,
+                        maintain_state=True,
+                        collapsed_text_color=Colors.BLACK,
+                        text_color=Colors.BLACK,
+                        trailing=Icon(Icons.ARROW_DROP_DOWN),
+                        data = item,
+                        on_change=self.on_notebook_parent_list_click,
+                    )
+                    tiles.append(tile)
+                    self.add_sub_notebook(item, tile)
+                cols.controls = tiles
+        except httpx.HTTPError as e:
+            snack_bar = SnackBar(Text(f"查询笔记本列表请求失败，请刷新重试。{str(e)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            # self.progress_bar.visible = False
+            self.page.update()
         return cols
 
-    def build_drawer(self):
-        user_info = APIRequest.query_user_info(self.page.client_storage.get('token'))
-        avatar_url = user_info.get('avatar_url', f'/icons/head.png')
-        text_user = Text(
-            user_info.get('nick_name', '用户名'),
-            size=14,
-            color=Colors.WHITE
-        )
-        img_avatar = Image(src=avatar_url,
-                           width=32,
-                           height=32,
-                           fit=ImageFit.CONTAIN,
-                           border_radius=border_radius.all(30)
-        )
+    async def build_drawer(self):
+        token = await self.page.client_storage.get_async('token')
+        # user_info = APIRequest.query_user_info(token)
+        url = 'https://restapi.10qu.com.cn/user_info/'
+        headers = {'Authorization': f'Bearer {token}'}
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.get(
+                    url,
+                    headers=headers,
+                )
+                resp.raise_for_status()
+                if resp.status_code != 200:
+                    snack_bar = SnackBar(Text("获取用户信息失败."))
+                    self.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    self.page.update()
+                    user_info = {}
+                else:
+                    data = resp.json()
+                    user_info = data.get('results')
+                    avatar_url = user_info.get('avatar_url', 'assets/default_avatar.png')
+                text_user = Text(
+                    user_info.get('nick_name', '用户名'),
+                    size=14,
+                    color=Colors.WHITE
+                )
+                img_avatar = Image(
+                    src=avatar_url,
+                    width=32,
+                    height=32,
+                    fit=ImageFit.CONTAIN,
+                    border_radius=border_radius.all(30)
+                )
+        except httpx.HTTPError as ex:
+            snack_bar = SnackBar(Text(f"获取用户信息失败：{str(ex)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            self.page.update()
+
         head = Container(
             content=Row(
                 controls=[img_avatar,
@@ -312,40 +441,60 @@ class NotebookView(Column):
             ],
             # alignment=MainAxisAlignment.START,
         )
-        return col_drawer
+        # return col_drawer
+        self.page.drawer = NavigationDrawer(
+            position=NavigationDrawerPosition.START,
+            open=False,
+            controls=[
+                Container(
+                    content=col_drawer,
+                    expand=1,
+                    padding=0,
+                    margin=0,
+                )
+            ]
+        )
 
-    def build_interface(self):
+    async def build_interface(self):
         # 标题栏
-        title_bar = Container(
-            content=Row(
-                controls=[
-                    IconButton(icon=Icons.MENU,
-                               icon_color=Colors.WHITE,
-                               on_click=self.on_menu_click
-                    ),
-                    Text('笔记本',
-                         size=20,
-                         weight=FontWeight.BOLD,
-                         color=Colors.WHITE
-                    ),
-                    Container(expand=True),
-                    # IconButton(icon=Icons.REFRESH, icon_color=Colors.WHITE),
-                    IconButton(icon=Icons.ADD,
-                               icon_color=Colors.WHITE,
-                               on_click=self.on_add_notebook),
-                ]
-            ),
-            height=45,
-            border_radius=3,
-            bgcolor=Colors.BLUE_600,
-            padding=padding.all(0),
+        # title_bar = Container(
+        #     content=Row(
+        #         controls=[
+        #             IconButton(icon=Icons.MENU,
+        #                        icon_color=Colors.WHITE,
+        #                        on_click=self.on_menu_click
+        #             ),
+        #             Text('笔记本',
+        #                  size=20,
+        #                  weight=FontWeight.BOLD,
+        #                  color=Colors.WHITE
+        #             ),
+        #             Container(expand=True),
+        #             # IconButton(icon=Icons.REFRESH, icon_color=Colors.WHITE),
+        #             IconButton(icon=Icons.ADD,
+        #                        icon_color=Colors.WHITE,
+        #                        on_click=self.on_add_notebook),
+        #         ]
+        #     ),
+        #     height=45,
+        #     border_radius=3,
+        #     bgcolor=Colors.BLUE_600,
+        #     padding=padding.all(0),
+        # )
+
+        self.progress_bar = ProgressBar(
+            value=None,
+            bar_height=3,
+            bgcolor=Colors.GREY_100,
+            color=Colors.GREY_300,
+            width=self.page.width
         )
 
         # 笔记本列表
-        self.notebooks_list = self.build_notebooks_list()
+        self.notebooks_list = await self.build_notebooks_list()
         col_notes = Column(
             controls = [
-                title_bar,
+                self.progress_bar,
                 self.notebooks_list,
             ],
             alignment=MainAxisAlignment.START,
@@ -355,6 +504,10 @@ class NotebookView(Column):
             # scroll=ScrollMode.AUTO,
             width=self.page.width,
             spacing=0,
+            expand=True,
             tight=True,
         )
-        return col_notes
+        # return col_notes
+        self.controls.append(col_notes)
+        self.progress_bar.visible = False
+        self.page.update()
