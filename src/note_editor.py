@@ -250,32 +250,6 @@ class NoteEditorView(Column):
         e.control.page.update()
 
     def build_interface(self):
-        # 标题栏
-        # title_bar = Container(
-        #     content=Row(
-        #         controls=[
-        #             IconButton(icon=Icons.SAVE,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_button_save_click),
-        #             Container(expand=True),
-        #             IconButton(icon=Icons.UNDO,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_button_undo_click),
-        #             IconButton(icon=Icons.REDO,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_button_redo_click),
-        #             IconButton(icon=Icons.CANCEL,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_button_cancel_click),
-        #         ],
-        #         alignment=MainAxisAlignment.SPACE_BETWEEN
-        #     ),
-        #     height=45,
-        #     border_radius=3,
-        #     bgcolor=Colors.BLUE_600,
-        #     padding=padding.all(0),
-        # )
-
         # 标题及内容
         self.edit_title = TextField(
             value=self.note_info.get('title') if self.note_info else None,
@@ -304,7 +278,6 @@ class NoteEditorView(Column):
                 hint_text='正文',
                 multiline=True,
                 expand=True,
-                # height=self.page.height - 150,
             )
         # 目录
         if self.note_info is None:
@@ -359,12 +332,10 @@ class NoteEditorView(Column):
         # 布局
         cols_body = Column(
             controls=[
-                # title_bar,
                 self.edit_title,
                 self.btn_notebook,
                 Column(
                     controls=[self.editor],
-                    # auto_scroll=True,
                     expand=True,
                     scroll=ScrollMode.AUTO,
                 )

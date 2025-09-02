@@ -116,7 +116,6 @@ class MainView(Column):
 
         content = self.build_interface()
         self.controls = [content, self.dlg_about]
-        # self.query_note_list()
         self.page.run_task(self.query_note_list)
 
     def on_navigation_bar_change(self, event):
@@ -139,7 +138,6 @@ class MainView(Column):
     async def query_note_list(self, flag='recent', read_cache=True):
         self.progress_bar.visible = True
         self.page.update()
-
         self.note_list.controls.clear()
 
         # 读取本地绘存
@@ -328,26 +326,23 @@ class MainView(Column):
 
     async def on_recent_note_click(self, e):
         await self.query_note_list(flag='recent')
-        # self.title_text.value = '近期笔记'
-        self.page.appbar.title.value = '近期笔记'
         self.selected_idx = 0
-        self.drawer.open = False
+        self.page.appbar.title.value = '近期笔记'
+        self.page.drawer.open = False
         self.page.update()
 
     async def on_favorites_note_click(self, e):
         await self.query_note_list(flag='favorites')
-        # self.title_text.value = '收藏笔记'
-        self.page.appbar.title.value = '收藏笔记'
         self.selected_idx = 1
-        self.drawer.open = False
+        self.page.appbar.title.value = '收藏笔记'
+        self.page.drawer.open = False
         self.page.update()
 
     async def on_trash_note_click(self, e):
         await self.query_note_list(flag='trash')
-        # self.title_text.value = '回收箱'
-        self.page.appbar.title.value = '回收箱'
         self.selected_idx = 2
-        self.drawer.open = False
+        self.page.appbar.title.value = '回收箱'
+        self.page.drawer.open = False
         self.page.update()
 
     def on_search_note(self, e):
@@ -472,54 +467,11 @@ class MainView(Column):
         self.page.update()
 
     def build_interface(self):
-        # 标题栏
-        # self.title_text = Text('布尔笔记', size=20, weight=FontWeight.BOLD, color=Colors.WHITE)
-        # tf_search = TextField(
-        #     # hint_text='搜索笔记',
-        #     prefix_icon=Icons.SEARCH,
-        #     border_width=0,
-        #     bgcolor=Colors.BLUE_100,
-        #     expand=True,
-        #     # height=30,
-        #     adaptive=True,
-        #     # text_vertical_align=VerticalAlignment.CENTER,
-        #     on_submit=self.on_search_note,
-        # )
-
-        # title_bar = Container(
-        #     content=Row(
-        #         controls=[
-        #             IconButton(icon=Icons.MENU,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_menu_click),
-        #             self.title_text,
-        #             Container(expand=True),
-        #             # IconButton(icon=Icons.REFRESH,
-        #             #            icon_color=Colors.WHITE,
-        #             #            on_click=self.on_button_refresh_click),
-        #             IconButton(icon=Icons.SEARCH,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_search_note,
-        #             ),
-        #             # tf_search,
-        #             # Container(width=3),
-        #         ],
-        #     ),
-        #     height=45,
-        #     border_radius=3,
-        #     adaptive=True,
-        #     bgcolor=Colors.BLUE_600,
-        #     # padding=padding.all(0),
-        #     # margin=margin.only(top=2, bottom=2)
-        # )
-
         # 笔记列表
         self.note_list = ListView(
             spacing=10,
             padding=padding.only(left=2, top=5, right=2, bottom=5),
-            # auto_scroll=True,
             expand=True,
-            # height=self.page.height - 150
         )
 
         self.progress_bar = ProgressBar(
@@ -532,7 +484,6 @@ class MainView(Column):
 
         col_notes = Column(
             controls = [
-                # title_bar,
                 self.note_list,
                 self.progress_bar,
             ],

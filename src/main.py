@@ -63,12 +63,13 @@ def main(page: Page):
             resp = httpx.get(url, headers=headers)
             if resp.status_code != 200:
                 switch_page('login_view')
-            json_req = resp.json()
-            dct_ret = json_req.get('results')
-            if dct_ret is not None:
-                switch_page('main_view')
             else:
-                switch_page('login_view')
+                json_req = resp.json()
+                dct_ret = json_req.get('results')
+                if dct_ret is not None:
+                    switch_page('main_view')
+                else:
+                    switch_page('login_view')
         except httpx.HTTPError as e:
             switch_page('login_view')
     else:

@@ -1,7 +1,7 @@
 # coding:utf-8
 import httpx
 from flet import Column, Icon, Row, Icons, Colors
-from flet.core import border_radius
+from flet.core import border_radius, alignment
 from flet.core.alert_dialog import AlertDialog
 from flet.core.app_bar import AppBar
 from flet.core.container import Container
@@ -99,39 +99,20 @@ class NotebookView(Column):
         #     )]
         # )
 
-        # pagelet = Pagelet(
-        #     navigation_bar=NavigationBar(
-        #         destinations=[
-        #             NavigationBarDestination(icon=Icons.TIMELINE_OUTLINED,
-        #                                      selected_icon=Icons.TIMELINE,
-        #                                      label="近期笔记",
-        #                                      adaptive=True),
-        #             NavigationBarDestination(icon=Icons.CATEGORY_OUTLINED,
-        #                                      selected_icon=Icons.CATEGORY,
-        #                                      label="笔记本",
-        #                                      adaptive=True),
-        #         ],
-        #         # height=70,
-        #         selected_index=1,
-        #         on_change=self.on_navigation_bar_change
-        #     ),
-        #     content=content,
-        #     drawer=self.drawer,
-        #     width=self.page.width,
-        #     height=self.page.height,
-        #     expand=True,
-        #     adaptive=True,
-        # )
         self.page.navigation_bar=NavigationBar(
                 destinations=[
-                    NavigationBarDestination(icon=Icons.NOTES_OUTLINED,
-                                             selected_icon=Icons.NOTES,
-                                             label="近期笔记",
-                                             adaptive=True),
-                    NavigationBarDestination(icon=Icons.CATEGORY_OUTLINED,
-                                             selected_icon=Icons.CATEGORY,
-                                             label="笔记本",
-                                             adaptive=True),
+                    NavigationBarDestination(
+                        icon=Icons.NOTES_OUTLINED,
+                        selected_icon=Icons.NOTES,
+                        label="近期笔记",
+                        adaptive=True
+                    ),
+                    NavigationBarDestination(
+                        icon=Icons.CATEGORY_OUTLINED,
+                        selected_icon=Icons.CATEGORY,
+                        label="笔记本",
+                        adaptive=True
+                    ),
                 ],
                 # height=70,
                 selected_index=1,
@@ -241,16 +222,6 @@ class NotebookView(Column):
         self.page.controls.append(page_view)
         self.page.update()
 
-    # def open_drawer(self, e):
-    #     if self.page:
-    #         if self.drawer not in self.page.controls:
-    #             pass
-    #         self.drawer.open = True
-    #         self.page.update()
-
-    # def did_mount(self):
-    #     self.page.drawer = self.drawer
-
     def on_notebook_parent_list_click(self, e):
         notebook_info = e.control.data
         self.parent_notebook_id = notebook_info.get('id')
@@ -310,7 +281,8 @@ class NotebookView(Column):
             adaptive=True,
             scroll=ScrollMode.AUTO,
             width=self.page.width,
-            height=self.page.height - 140,
+            expand=True,
+            # height=self.page.height - 140,
         )
         try:
             async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
@@ -398,6 +370,8 @@ class NotebookView(Column):
                 # spacing=10
             ),
             bgcolor=Colors.BLUE_600,
+            height=100,
+            alignment=alignment.center_left,
             adaptive=True,
         )
         col_drawer = Column(
@@ -456,32 +430,6 @@ class NotebookView(Column):
         )
 
     async def build_interface(self):
-        # 标题栏
-        # title_bar = Container(
-        #     content=Row(
-        #         controls=[
-        #             IconButton(icon=Icons.MENU,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_menu_click
-        #             ),
-        #             Text('笔记本',
-        #                  size=20,
-        #                  weight=FontWeight.BOLD,
-        #                  color=Colors.WHITE
-        #             ),
-        #             Container(expand=True),
-        #             # IconButton(icon=Icons.REFRESH, icon_color=Colors.WHITE),
-        #             IconButton(icon=Icons.ADD,
-        #                        icon_color=Colors.WHITE,
-        #                        on_click=self.on_add_notebook),
-        #         ]
-        #     ),
-        #     height=45,
-        #     border_radius=3,
-        #     bgcolor=Colors.BLUE_600,
-        #     padding=padding.all(0),
-        # )
-
         self.progress_bar = ProgressBar(
             value=None,
             bar_height=3,

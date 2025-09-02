@@ -65,7 +65,6 @@ class SelectNotebookView(Column):
         tiles = []
         cols = Column(
             adaptive=True,
-            auto_scroll=True,
             scroll=ScrollMode.AUTO,
             width=self.page.width,
             height=self.page.height - 150,
