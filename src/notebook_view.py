@@ -450,7 +450,7 @@ class NotebookView(Column):
             adaptive=True,
             # auto_scroll=True,
             # scroll=ScrollMode.AUTO,
-            width=self.page.width,
+            # width=self.page.width,
             spacing=0,
             expand=True,
             tight=True,

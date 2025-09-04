@@ -109,8 +109,12 @@ class NoteDetailView(Column):
             ],
             icon_color=Colors.WHITE,
         )
+        if len(note_info.get('title')) <= 10:
+            str_title = note_info.get('title')
+        else:
+            str_title = f"{note_info.get('title')[:10]}..."
         self.page.appbar = AppBar(
-            title=Text(note_info.get('title'), color=Colors.WHITE),
+            title=Text(str_title, color=Colors.WHITE),
             bgcolor=Colors.BLUE,
             color=Colors.WHITE,
             leading=IconButton(
