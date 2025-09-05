@@ -70,7 +70,7 @@ class MainView(Column):
         #     ]
         # )
 
-        self.page.floating_btn = FloatingActionButton(
+        self.page.floating_action_button = FloatingActionButton(
             icon=Icons.ADD,
             bgcolor=Colors.BLUE,
             foreground_color=Colors.WHITE,

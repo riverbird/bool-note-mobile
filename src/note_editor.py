@@ -1,4 +1,6 @@
 # coding:utf-8
+import json
+
 import httpx
 from flet.core import padding
 from flet.core.app_bar import AppBar
@@ -18,7 +20,6 @@ from flet.core.text_button import TextButton
 from flet.core.textfield import TextField
 from flet.core.types import ScrollMode, CrossAxisAlignment, FontWeight
 
-from api_request import APIRequest
 from components.custom_text_field import CustomTextField
 from note_type import NoteType
 from select_notebook_view import SelectNotebookView
@@ -72,7 +73,8 @@ class NoteEditorView(Column):
             )
         )
         self.page.floating_action_button = None
-        self.controls = [self.build_interface()]
+        # self.controls = [self.build_interface()]
+        self.page.run_task(self.build_interface)
 
     async def on_button_save_click(self, e):
         str_title = self.edit_title.value
@@ -249,7 +251,64 @@ class NoteEditorView(Column):
         e.control.update()
         e.control.page.update()
 
-    def build_interface(self):
+    async def __query_notebooks(self):
+        cached_notebook_list_value = await self.page.client_storage.get_async('default_notebook_list')
+        cached_notebook_list = json.loads(cached_notebook_list_value) if cached_notebook_list_value else []
+        if cached_notebook_list:
+            return cached_notebook_list
+        token = await self.page.client_storage.get_async('token')
+        user_id = await self.page.client_storage.get_async('user_id')
+        headers = {"Authorization": f'Bearer {token}'}
+        url = f'https://restapi.10qu.com.cn/notebook?user={user_id}'
+
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.get(
+                    url,
+                    headers=headers,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                notebooks_list = data.get('results')
+                if not notebooks_list:
+                    return []
+                cached_notebook_list_str = json.dumps(notebooks_list)
+                await self.page.client_storage.set_async('default_notebook_list', cached_notebook_list_str)
+                return notebooks_list
+        except httpx.HTTPError as e:
+            snack_bar = SnackBar(Text(f"查询笔记本列表请求失败，请刷新重试。{str(e)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            self.page.update()
+            return []
+
+    async def __query_notebook_by_id(self, notebook_id):
+        token = await self.page.client_storage.get_async('token')
+        headers = {"Authorization": f'Bearer {token}'}
+        url = f'https://restapi.10qu.com.cn/notebook/{notebook_id}/'
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.get(
+                    url,
+                    headers=headers,
+                )
+                resp.raise_for_status()
+                if resp.status_code != 200:
+                    snack_bar = SnackBar(Text("查询指定笔记本请求失败，请刷新重试。"))
+                    self.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    self.page.update()
+                    return {}
+                notebook_info = resp.json()
+                return notebook_info
+        except httpx.HTTPError as e:
+            snack_bar = SnackBar(Text(f"查询笔记本列表请求失败，请刷新重试。{str(e)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            self.page.update()
+            return {}
+
+    async def build_interface(self):
         # 标题及内容
         self.edit_title = TextField(
             value=self.note_info.get('title') if self.note_info else None,
@@ -281,10 +340,11 @@ class NoteEditorView(Column):
             )
         # 目录
         if self.note_info is None:
-            notebook_list = APIRequest.query_notebooks(
-                self.page.client_storage.get('token'),
-                self.page.client_storage.get('user_id')
-            )
+            # notebook_list = APIRequest.query_notebooks(
+            #     self.page.client_storage.get('token'),
+            #     self.page.client_storage.get('user_id')
+            # )
+            notebook_list = await self.__query_notebooks()
             if notebook_list:
                 notebook_info = notebook_list[0]
                 self.dest_notebook_name = notebook_info.get('name')
@@ -300,10 +360,11 @@ class NoteEditorView(Column):
                 )
         else:
             notebook_id = self.note_info.get('notebook')
-            notebook_info = APIRequest.query_notebook_by_id(
-                self.page.client_storage.get('token'),
-                notebook_id,
-            )
+            # notebook_info = APIRequest.query_notebook_by_id(
+            #     self.page.client_storage.get('token'),
+            #     notebook_id,
+            # )
+            notebook_info = await self.__query_notebook_by_id(notebook_id)
             if notebook_info:
                 self.dest_notebook_name = notebook_info.get('name')
                 self.btn_notebook = TextButton(
@@ -312,10 +373,11 @@ class NoteEditorView(Column):
                 )
                 self.dest_notebook_id = notebook_info.get('id')
             else:
-                notebook_list = APIRequest.query_notebooks(
-                    self.page.client_storage.get('token'),
-                    self.page.client_storage.get('user_id')
-                )
+                # notebook_list = APIRequest.query_notebooks(
+                #     self.page.client_storage.get('token'),
+                #     self.page.client_storage.get('user_id')
+                # )
+                notebook_list = await self.__query_notebooks()
                 if notebook_list:
                     notebook_info = notebook_list[0]
                     self.dest_notebook_name = notebook_info.get('name')
@@ -341,4 +403,6 @@ class NoteEditorView(Column):
                 )
             ],
         )
-        return cols_body
+        # return cols_body
+        self.controls = [cols_body]
+        self.page.update()

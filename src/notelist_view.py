@@ -134,7 +134,6 @@ class NoteListView(Column):
             e.control.page.update()
 
     def on_btn_back_click(self, e):
-        # self.page.go('/notebook_view')
         self.page.controls.clear()
         from notebook_view import NotebookView
         page_view = SafeArea(

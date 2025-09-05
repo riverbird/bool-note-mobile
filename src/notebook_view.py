@@ -1,4 +1,6 @@
 # coding:utf-8
+import json
+
 import httpx
 from flet import Column, Icon, Row, Icons, Colors
 from flet.core import border_radius, alignment
@@ -20,8 +22,6 @@ from flet.core.text import Text
 from flet.core.text_button import TextButton
 from flet.core.textfield import TextField
 from flet.core.types import MainAxisAlignment, CrossAxisAlignment, ScrollMode, ImageFit
-
-from api_request import APIRequest
 
 class NotebookView(Column):
     def __init__(self, page):
@@ -149,23 +149,43 @@ class NotebookView(Column):
         self.dlg_about.open = False
         self.page.update()
 
-    def on_dlg_add_notebook_ok_click(self, e):
+    async def on_dlg_add_notebook_ok_click(self, e):
         notebook_name = self.tf_notebook.value
-        resp = APIRequest.add_notebook(
-            self.page.client_storage.get('token'),
-            self.page.client_storage.get('user_id'),
-            notebook_name,
-            self.parent_notebook_id
-        )
-        if resp:
-            self.dlg_add_notebook.open = False
+        # resp = APIRequest.add_notebook(
+        #     self.page.client_storage.get('token'),
+        #     self.page.client_storage.get('user_id'),
+        #     notebook_name,
+        #     self.parent_notebook_id
+        # )
+        token = await self.page.client_storage.get_async('token')
+        user_id = await self.page.client_storage.get_async('user_id')
+        headers = {"Authorization": f'Bearer {token}'}
+        url = f'https://restapi.10qu.com.cn/notebook/'
+        user_input = {'name': notebook_name,
+                      'user': user_id,
+                      'parent': self.parent_notebook_id}
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.post(
+                    url,
+                    headers=headers,
+                    json=user_input,
+                )
+                resp.raise_for_status()
+                if resp.status_code != 201:
+                    snack_bar = SnackBar(Text("添加笔记本请求失败，请刷新重试。"))
+                    self.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    self.page.update()
+                    return
+        except httpx.HTTPError as e:
+            snack_bar = SnackBar(Text(f"添加笔记本请求失败，请刷新重试。{str(e)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
             self.page.update()
             return
-        else:
-            snack_bar = SnackBar(Text("添加笔记本失败!"))
-            e.control.page.overlay.append(snack_bar)
-            snack_bar.open = True
-            e.control.page.update()
+        self.dlg_add_notebook.open = False
+        self.page.update()
 
     def on_dlg_add_notebook_cancel_click(self, e):
         self.dlg_add_notebook.open = False
@@ -272,18 +292,47 @@ class NotebookView(Column):
                 )
                 parent_node.controls.append(list_tile)
 
+    def __handle_notebook_list(self, notebooks_list):
+        tiles = []
+        for item in notebooks_list:
+            if item.get('parent') is not None:
+                continue
+            tile = ExpansionTile(
+                title=Text(item.get('name')),
+                leading=Icon(name=Icons.FOLDER, color=Colors.YELLOW_800),
+                affinity=TileAffinity.PLATFORM,
+                maintain_state=True,
+                collapsed_text_color=Colors.BLACK,
+                text_color=Colors.BLACK,
+                trailing=Icon(Icons.ARROW_DROP_DOWN),
+                data=item,
+                on_change=self.on_notebook_parent_list_click,
+            )
+            tiles.append(tile)
+            self.add_sub_notebook(item, tile)
+        # cols.controls = tiles
+        return tiles
+
     async def build_notebooks_list(self):
-        token = await self.page.client_storage.get_async('token')
-        user_id = await self.page.client_storage.get_async('user_id')
-        headers = {"Authorization": f'Bearer {token}'}
-        url = f'https://restapi.10qu.com.cn/notebook?user={user_id}'
         cols = Column(
             adaptive=True,
             scroll=ScrollMode.AUTO,
             width=self.page.width,
             expand=True,
-            # height=self.page.height - 140,
         )
+
+        cached_notebook_list_value = await self.page.client_storage.get_async('default_notebook_list')
+        cached_notebook_list = json.loads(cached_notebook_list_value) if cached_notebook_list_value else []
+        if cached_notebook_list:
+            tiles = self.__handle_notebook_list(cached_notebook_list)
+            cols.controls = tiles
+            return cols
+
+        token = await self.page.client_storage.get_async('token')
+        user_id = await self.page.client_storage.get_async('user_id')
+        headers = {"Authorization": f'Bearer {token}'}
+        url = f'https://restapi.10qu.com.cn/notebook?user={user_id}'
+
         try:
             async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
                 resp = await client.get(
@@ -294,24 +343,10 @@ class NotebookView(Column):
                 data = resp.json()
                 notebooks_list = data.get('results')
                 if not notebooks_list:
-                    return None
-                tiles = []
-                for item in notebooks_list:
-                    if item.get('parent') is not None:
-                        continue
-                    tile = ExpansionTile(
-                        title=Text(item.get('name')),
-                        leading=Icon(name=Icons.FOLDER, color=Colors.YELLOW_800),
-                        affinity=TileAffinity.PLATFORM,
-                        maintain_state=True,
-                        collapsed_text_color=Colors.BLACK,
-                        text_color=Colors.BLACK,
-                        trailing=Icon(Icons.ARROW_DROP_DOWN),
-                        data = item,
-                        on_change=self.on_notebook_parent_list_click,
-                    )
-                    tiles.append(tile)
-                    self.add_sub_notebook(item, tile)
+                    return cols
+                cached_notebook_list_str = json.dumps(notebooks_list)
+                await self.page.client_storage.set_async('default_notebook_list', cached_notebook_list_str)
+                tiles = self.__handle_notebook_list(cached_notebook_list)
                 cols.controls = tiles
         except httpx.HTTPError as e:
             snack_bar = SnackBar(Text(f"查询笔记本列表请求失败，请刷新重试。{str(e)}"))
