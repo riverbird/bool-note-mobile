@@ -77,8 +77,9 @@ def main(page: Page):
 
     page.window.center()
 
-
-flet.app(
-    target=main,
-    assets_dir='../assets',
-    view=flet.AppView.FLET_APP)
+if __name__ == '__main__':
+    flet.app(
+        target=main,
+        assets_dir='../assets',
+        view=flet.AppView.FLET_APP
+    )
