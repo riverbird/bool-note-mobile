@@ -180,7 +180,7 @@ class NoteDetailView(Column):
             self.page.controls.clear()
             from note_editor import NoteEditorView
             page_view = SafeArea(
-                NoteEditorView(self.page, self.note_info),
+                NoteEditorView(self.page, self.note_info, None),
                 adaptive=True,
                 expand=True
             )

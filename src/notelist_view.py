@@ -7,6 +7,7 @@ from flet.core import border
 from flet.core.app_bar import AppBar
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
+from flet.core.floating_action_button import FloatingActionButton
 from flet.core.icon_button import IconButton
 from flet.core.list_view import ListView
 from flet.core.progress_bar import ProgressBar
@@ -39,8 +40,14 @@ class NoteListView(Column):
             actions=[
             ],
         )
+        self.page.floating_action_button = FloatingActionButton(
+            icon=Icons.EDIT_NOTE,
+            bgcolor=Colors.BLUE,
+            foreground_color=Colors.WHITE,
+            data=0,
+            on_click=self.on_fab_pressed,
+        )
         content = self.build_interface()
-        self.page.floating_action_button = None
         self.page.navigation_bar = None
         self.page.drawer = None
         self.controls = [content]
@@ -106,6 +113,17 @@ class NoteListView(Column):
             self.page.overlay.append(snack_bar)
             snack_bar.open = True
         self.progress_bar.visible = False
+        self.page.update()
+
+    def on_fab_pressed(self, e):
+        self.page.controls.clear()
+        from note_editor import NoteEditorView
+        page_view = SafeArea(
+            NoteEditorView(self.page, None, self.notebook_info),
+            adaptive=True,
+            expand=True
+        )
+        self.page.controls.append(page_view)
         self.page.update()
 
     def on_button_refresh_click(self, e):

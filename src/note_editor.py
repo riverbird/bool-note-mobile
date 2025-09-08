@@ -26,10 +26,11 @@ from select_notebook_view import SelectNotebookView
 
 
 class NoteEditorView(Column):
-    def __init__(self, page, note_info):
+    def __init__(self, page, note_info, notebook_info=None):
         super().__init__()
         self.page = page
         self.note_info = note_info
+        self.notebook_info = notebook_info
         self.dest_notebook_id = None
         self.dest_notebook_name = None
 
@@ -340,30 +341,31 @@ class NoteEditorView(Column):
             )
         # 目录
         if self.note_info is None:
-            # notebook_list = APIRequest.query_notebooks(
-            #     self.page.client_storage.get('token'),
-            #     self.page.client_storage.get('user_id')
-            # )
-            notebook_list = await self.__query_notebooks()
-            if notebook_list:
-                notebook_info = notebook_list[0]
+            if self.notebook_info is None:
+                notebook_list = await self.__query_notebooks()
+                if notebook_list:
+                    notebook_info = notebook_list[0]
+                    self.dest_notebook_name = notebook_info.get('name')
+                    self.btn_notebook = TextButton(
+                        f'个人笔记:/{self.dest_notebook_name}/',
+                        on_click=self.on_btn_notebook_select,
+                    )
+                    self.dest_notebook_id = notebook_info.get('id')
+                else:
+                    self.btn_notebook = TextButton(
+                        '个人笔记:/',
+                        on_click=self.on_btn_notebook_select,
+                    )
+            else:
+                notebook_info = self.notebook_info
                 self.dest_notebook_name = notebook_info.get('name')
                 self.btn_notebook = TextButton(
                     f'个人笔记:/{self.dest_notebook_name}/',
-                    on_click = self.on_btn_notebook_select,
+                    on_click=self.on_btn_notebook_select,
                 )
                 self.dest_notebook_id = notebook_info.get('id')
-            else:
-                self.btn_notebook = TextButton(
-                    '个人笔记:/',
-                    on_click = self.on_btn_notebook_select,
-                )
         else:
             notebook_id = self.note_info.get('notebook')
-            # notebook_info = APIRequest.query_notebook_by_id(
-            #     self.page.client_storage.get('token'),
-            #     notebook_id,
-            # )
             notebook_info = await self.__query_notebook_by_id(notebook_id)
             if notebook_info:
                 self.dest_notebook_name = notebook_info.get('name')

@@ -9,6 +9,8 @@ from flet.core.alert_dialog import AlertDialog
 from flet.core.app_bar import AppBar
 from flet.core.border import BorderSide, BorderSideStrokeAlign
 from flet.core.container import Container
+from flet.core.control_event import ControlEvent
+from flet.core.dismissible import Dismissible
 from flet.core.divider import Divider
 from flet.core.floating_action_button import FloatingActionButton
 from flet.core.icon import Icon
@@ -21,10 +23,10 @@ from flet.core.navigation_drawer import NavigationDrawer, NavigationDrawerPositi
 from flet.core.progress_bar import ProgressBar
 from flet.core.progress_ring import ProgressRing
 from flet.core.safe_area import SafeArea
-from flet.core.snack_bar import SnackBar
+from flet.core.snack_bar import SnackBar, DismissDirection
 from flet.core.text import Text
 from flet.core.text_button import TextButton
-from flet.core.types import MainAxisAlignment, CrossAxisAlignment, ImageFit
+from flet.core.types import MainAxisAlignment, CrossAxisAlignment, ImageFit, FontWeight
 
 from note_type import NoteType
 
@@ -156,9 +158,9 @@ class MainView(Column):
         headers = {"Authorization": f'Bearer {token}'}
         match flag:
             case 'favorites':
-                url = 'https://restapi.10qu.com.cn/note/?favorite=true&delete_flag=false&ordering=-update_time'
+                url = f'https://restapi.10qu.com.cn/note/?user={user_id}&favorite=true&delete_flag=false&ordering=-update_time'
             case 'trash':
-                url = 'https://restapi.10qu.com.cn/note/?delete_flag=true&ordering=-update_time'
+                url = f'https://restapi.10qu.com.cn/note/?user={user_id}&delete_flag=true&ordering=-update_time'
             case _:
                 url = f'https://restapi.10qu.com.cn/note/?user={user_id}&delete_flag=false&ordering=-update_time'
         try:
@@ -186,6 +188,22 @@ class MainView(Column):
         self.progress_bar.visible = False
         self.page.update()
 
+    async def __handle_note_delete(self, _id, notes):
+        note_list = notes.copy()
+        idx = next((i for i, x in enumerate(note_list) if x['id'] == _id), None)
+        if idx is not None:
+            removed = notes.pop(idx)
+            if self.selected_idx == 2:
+                await self.delete_note(removed)
+            else:
+                await self.make_note_delete_flag(removed)
+            lst_flag = ['recent', 'favorites', 'trash']
+            await self.query_note_list(lst_flag[self.selected_idx], False)
+            snack_bar = SnackBar(Text(f'已删除:{removed["title"]}'))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            self.page.update()
+
     def __handle_note_list(self, notes:list):
         lst_note_type = [
             '文本笔记', '代码笔记', 'Markdown笔记',
@@ -193,6 +211,10 @@ class MainView(Column):
             '大纲笔记', '绘画笔记', '图表笔记',
             'PDF笔记', '时间轴笔记'
         ]
+
+        def on_item_dismiss(e: ControlEvent, _id: int):
+            self.page.run_task(self.__handle_note_delete, _id, notes)
+
         for note in notes:
             dt_time = datetime.strptime(note.get('update_time'), '%Y-%m-%dT%H:%M:%S.%f')
             str_update_time = dt_time.strftime("%Y-%m-%d %H:%M:%S")
@@ -221,14 +243,108 @@ class MainView(Column):
                 border=border.only(None, None, None,
                                    BorderSide(1, Colors.GREY_200, BorderSideStrokeAlign.INSIDE))
             )
-            self.note_list.controls.append(note_item)
+            dis_note_item = Dismissible(
+                key = str(note.get('id')),
+                content = note_item,
+                dismiss_direction=DismissDirection.END_TO_START,
+                secondary_background=Container(
+                    bgcolor=Colors.RED_500,
+                    alignment=alignment.center_right,
+                    padding=padding.only(right=16),
+                    content=Row(
+                        controls=[
+                            Icon(Icons.DELETE_FOREVER),
+                            Text(
+                                '删除',
+                                weight=FontWeight.BOLD,
+                                color=Colors.WHITE,
+                            ),
+                        ],
+                        spacing=8
+                    ),
+                ),
+                on_dismiss=lambda e, _id=note['id']: on_item_dismiss(e, _id),
+                dismiss_thresholds={
+                    DismissDirection.END_TO_START: 0.2,
+                    DismissDirection.START_TO_END: 0.2,
+                }
+            )
+            self.note_list.controls.append(dis_note_item)
+        self.note_list.update()
+
+    async def make_note_delete_flag(self, note_info):
+        # orig_delete_flag = note_info.get('delete_flag')
+        # dest_delete_flag = not orig_delete_flag
+        dest_delete_flag = True
+        token = await self.page.client_storage.get_async('token')
+        headers = {"Authorization": f'Bearer {token}'}
+        user_input = {'delete_flag': dest_delete_flag}
+        note_id = note_info.get('id')
+        url = f'https://restapi.10qu.com.cn/note_detail/{note_id}/'
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.patch(
+                    url,
+                    headers=headers,
+                    json=user_input,
+                )
+                resp.raise_for_status()
+                if resp.status_code != 200:
+                    snack_bar = SnackBar(Text(f"修改笔记删除状态失败."))
+                    self.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    self.page.update()
+                    return
+                update_result = resp.json()
+        except httpx.HTTPError as ex:
+            snack_bar = SnackBar(Text(f"修改笔记删除状态失败:{str(ex)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            self.page.update()
+            return
+        update_result_text = '成功' if update_result else '失败'
+        snack_bar = SnackBar(Text(f"修改笔记删除状态{update_result_text}!"))
+        self.page.overlay.append(snack_bar)
+        snack_bar.open = True
+        self.page.update()
+
+    async def delete_note(self, note_info):
+        token = await self.page.client_storage.get_async('token')
+        headers = {"Authorization": f'Bearer {token}'}
+        note_id = note_info.get('id')
+        url = f'https://restapi.10qu.com.cn/note_detail/{note_id}/'
+        try:
+            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                resp = await client.delete(
+                    url,
+                    headers=headers,
+                )
+                resp.raise_for_status()
+                if resp.status_code != 204:
+                    snack_bar = SnackBar(Text(f"删除笔记失败."))
+                    self.page.overlay.append(snack_bar)
+                    snack_bar.open = True
+                    self.page.update()
+                    return
+                update_result = resp.status_code == 204
+        except httpx.HTTPError as ex:
+            snack_bar = SnackBar(Text(f"删除笔记失败:{str(ex)}"))
+            self.page.overlay.append(snack_bar)
+            snack_bar.open = True
+            self.page.update()
+            return
+        update_result_text = '成功' if update_result else '失败'
+        snack_bar = SnackBar(Text(f"删除笔记:{update_result_text}!"))
+        self.page.overlay.append(snack_bar)
+        snack_bar.open = True
+        self.page.update()
 
     def on_fab_pressed(self, e):
         # self.page.go('/edit?id=null')
         self.page.controls.clear()
         from note_editor import NoteEditorView
         page_view = SafeArea(
-            NoteEditorView(self.page, None),
+            NoteEditorView(self.page, None, None),
             adaptive=True,
             expand=True
         )
@@ -236,7 +352,9 @@ class MainView(Column):
         self.page.update()
 
     async def on_button_refresh_click(self, e):
-        await self.query_note_list(read_cache=False)
+        lst_flag = ['recent', 'favorites', 'trash']
+        str_flag = lst_flag[self.selected_idx]
+        await self.query_note_list(flag=str_flag, read_cache=False)
 
     def on_note_item_click(self, e):
         note_data = e.control.data

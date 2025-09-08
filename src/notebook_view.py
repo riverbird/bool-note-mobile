@@ -357,44 +357,57 @@ class NotebookView(Column):
         return cols
 
     async def build_drawer(self):
-        token = await self.page.client_storage.get_async('token')
-        # user_info = APIRequest.query_user_info(token)
-        url = 'https://restapi.10qu.com.cn/user_info/'
-        headers = {'Authorization': f'Bearer {token}'}
-        try:
-            async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
-                resp = await client.get(
-                    url,
-                    headers=headers,
-                )
-                resp.raise_for_status()
-                if resp.status_code != 200:
-                    snack_bar = SnackBar(Text("获取用户信息失败."))
-                    self.page.overlay.append(snack_bar)
-                    snack_bar.open = True
-                    self.page.update()
-                    user_info = {}
-                else:
-                    data = resp.json()
-                    user_info = data.get('results')
-                    avatar_url = user_info.get('avatar_url', 'assets/default_avatar.png')
-                text_user = Text(
-                    user_info.get('nick_name', '用户名'),
-                    size=14,
-                    color=Colors.WHITE
-                )
-                img_avatar = Image(
-                    src=avatar_url,
-                    width=32,
-                    height=32,
-                    fit=ImageFit.CONTAIN,
-                    border_radius=border_radius.all(30)
-                )
-        except httpx.HTTPError as ex:
-            snack_bar = SnackBar(Text(f"获取用户信息失败：{str(ex)}"))
-            self.page.overlay.append(snack_bar)
-            snack_bar.open = True
-            self.page.update()
+        cached_user_info_value = await self.page.client_storage.get_async('note_user_info')
+        cached_user_info = json.loads(cached_user_info_value) if cached_user_info_value else {}
+        if cached_user_info:
+            avatar_url = cached_user_info.get('avatar_url', 'assets/default_avatar.png')
+            nick_name = cached_user_info.get('nick_name', '用户名')
+        else:
+            token = await self.page.client_storage.get_async('token')
+            # user_info = APIRequest.query_user_info(token)
+            url = 'https://restapi.10qu.com.cn/user_info/'
+            headers = {'Authorization': f'Bearer {token}'}
+            try:
+                async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
+                    resp = await client.get(
+                        url,
+                        headers=headers,
+                    )
+                    resp.raise_for_status()
+                    if resp.status_code != 200:
+                        snack_bar = SnackBar(Text("获取用户信息失败."))
+                        self.page.overlay.append(snack_bar)
+                        snack_bar.open = True
+                        avatar_url = 'assets/default_avatar.png'
+                        nick_name = '未知'
+                        self.page.update()
+                    else:
+                        data = resp.json()
+                        user_info = data.get('results')
+                        avatar_url = user_info.get('avatar_url', 'assets/default_avatar.png')
+                        nick_name = user_info.get('nick_name', '')
+                        cached_user_info_str = json.dumps(user_info)
+                        await self.page.client_storage.set_async('note_user_info', cached_user_info_str)
+            except httpx.HTTPError as ex:
+                snack_bar = SnackBar(Text(f"获取用户信息失败：{str(ex)}"))
+                self.page.overlay.append(snack_bar)
+                snack_bar.open = True
+                avatar_url = 'assets/default_avatar.png'
+                nick_name = '未知'
+                self.page.update()
+
+        text_user = Text(
+            nick_name,
+            size=14,
+            color=Colors.WHITE
+        )
+        img_avatar = Image(
+            src=avatar_url,
+            width=32,
+            height=32,
+            fit=ImageFit.CONTAIN,
+            border_radius=border_radius.all(30)
+        )
 
         head = Container(
             content=Row(
@@ -463,6 +476,7 @@ class NotebookView(Column):
                 )
             ]
         )
+        self.page.update()
 
     async def build_interface(self):
         self.progress_bar = ProgressBar(
