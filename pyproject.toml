@@ -42,6 +42,8 @@ split_per_abi = true
 # abi_filters = ["arm64-v8a"]  # 指定支持的架构, "armeabi-v7a",
 assets = ["assets"]
 # target_arch = ["arm64-v8a"]
+min_sdk_version = 24
+target_sdk_version = 35
 
 [tool.uv]
 dev-dependencies = [
