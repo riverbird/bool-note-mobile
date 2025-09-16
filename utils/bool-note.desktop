@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Bool Note
+Name[zh_CN]=布尔笔记
+Comment=Bool Note Mobile (Linux Build)
+Exec=/usr/local/bool-note/bool_note
+Icon=/usr/local/bool-note/icon.png
+Terminal=false
+Type=Application
+Categories=Office;
+
